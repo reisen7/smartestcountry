@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "Smartest Country 自动答题（国旗 / 轮廓）",
+  "version": "1.0.0",
+  "description": "在 smartestcountry.com 的国旗与轮廓题里自动选出正确答案，并通过 CDP 发送可信鼠标点击。",
+  "permissions": ["debugger", "storage"],
+  "host_permissions": ["https://smartestcountry.com/*"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["https://smartestcountry.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": { "default_popup": "popup.html", "default_title": "自动答题开关" }
+}

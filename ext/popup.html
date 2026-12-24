@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; width: 270px; font: 13px/1.5 system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; background: #14261f; color: #e8f1ec; }
+  header { padding: 12px 14px 8px; border-bottom: 1px solid #24463a; }
+  h1 { margin: 0; font-size: 14px; font-weight: 600; }
+  p.sub { margin: 2px 0 0; font-size: 11px; color: #8fb3a4; }
+  main { padding: 12px 14px 14px; }
+  label.row { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; cursor: pointer; }
+  input[type=checkbox] { width: 16px; height: 16px; accent-color: #4fd18b; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 10px; }
+  .grid label { display: flex; flex-direction: column; gap: 3px; font-size: 11px; color: #8fb3a4; }
+  input[type=number] { width: 100%; box-sizing: border-box; padding: 5px 7px; border-radius: 6px; border: 1px solid #2f5a49; background: #1b3329; color: #e8f1ec; font: inherit; }
+  .stats { display: flex; gap: 10px; margin: 4px 0 10px; }
+  .stat { flex: 1; background: #1b3329; border: 1px solid #24463a; border-radius: 8px; padding: 7px 9px; }
+  .stat b { display: block; font-size: 16px; color: #4fd18b; }
+  .stat span { font-size: 11px; color: #8fb3a4; }
+  button.reset { width: 100%; padding: 6px; border-radius: 6px; border: 1px solid #2f5a49; background: #1b3329; color: #b9d3c7; cursor: pointer; font: inherit; }
+  button.reset:hover { background: #234534; }
+  p.note { margin: 10px 0 0; font-size: 11px; color: #7f9c8f; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Smartest Country 自动答题</h1>
+  <p class="sub">国旗 / 轮廓题 · 可信点击模式</p>
+</header>
+<main>
+  <label class="row"><input type="checkbox" id="enabled" checked> 启用自动答题</label>
+  <div class="grid">
+    <label>最小延迟 (ms)<input type="number" id="delayMin" min="0" step="50" value="450"></label>
+    <label>最大延迟 (ms)<input type="number" id="delayMax" min="0" step="50" value="1200"></label>
+  </div>
+  <div class="stats">
+    <div class="stat"><b id="answered">0</b><span>已答</span></div>
+    <div class="stat"><b id="correct">0</b><span>答对</span></div>
+    <div class="stat"><b id="rate">–</b><span>正确率</span></div>
+  </div>
+  <button class="reset" id="reset">清空统计</button>
+  <p class="note">只在 #qflag 显示国家旗帜/轮廓，或题目是“选出某国国旗”时出手；其他题型不动。生效需要标签页在前台（离开页面会被站内判为答错）。</p>
+</main>
+<script src="popup.js"></script>
+</body>
+</html>
