@@ -1,16 +1,29 @@
 // Content script for smartestcountry.com.
 //
-// What the flags / shapes questions look like in the page (app.js onQuestion):
-//   kind = flag      #qflag shows /flags/<cc>.svg, #choices are country-name buttons
-//   kind = prefix    #qflag hidden, #qtext is the "which is the flag of <name>?" prompt,
-//                    #choices are buttons with <img src="/flags/<cc>.svg">
-//   kind = shape     #qflag shows /shapes/<cc>.svg, #choices are country-name buttons
+// Site question shapes (app.js onQuestion, current c=4/pic=1 protocol):
+//   kind = flag     #qflag shows /regions/flags/<hex>.svg|png, #choices are
+//                   country-name buttons (localized)
+//   kind = flagpick #qflag hidden, #qtext is the "which is the flag of <name>?"
+//                   prompt, #choices are buttons with <img src="/regions/flags/<hex>.svg">
+//   kind = shape    #qflag shows /regions/shapes/<hex>.svg, #choices are country names
+// Advanced mode adds the same shapes for sub-national regions (rflag:<hash> /
+// rshape:<hash>): pictures under /regions/<flags|shapes>/<hash>.png|svg and
+// localized region names as the choice text.
 //
-// In every case the country code in the image url (or in the prompt) is the
-// answer: the right choice is the one whose name / flag is that country. Country
-// names on the page come from Intl.DisplayNames([document.documentElement.lang]),
-// which is what the site itself uses (cname() in app.js), so we compute them the
-// same way instead of shipping a name table.
+// How the right choice is identified:
+//   flag picture   the SVG has id="flag-icons-<cc>" -> cc -> Intl.DisplayNames name
+//   shape picture  the bytes equal the canonical /shapes/<cc>.svg -> sha256 ->
+//                  __SC_SHAPE_DIGESTS -> cc -> name
+//   region picture opaque <8 hex> hash -> __SC_REGION_NAMES (per interface language);
+//                  region flag SVGs may also carry flag-icons-<cc>
+//   flagpick       every option image is classified the same way and matched
+//                  against the name in the prompt
+//   unknown        nothing is clicked; when the site reveals the answer (.right)
+//                  the correct choice is remembered per language in
+//                  chrome.storage.local (learned) for next time. This covers
+//                  region questions in languages we have no harvested names for,
+//                  and any new picture hash the site introduces.
+// Legacy /flags/<cc>.svg and /shapes/<cc>.svg urls are handled as well.
 
 (() => {
   const TAG = '[SC-Auto]';
@@ -38,14 +51,31 @@
     if (ch.enabled) enabled = ch.enabled.newValue !== false;
     if (ch.delayMin) delayMin = num(ch.delayMin.newValue, PREF.delayMin);
     if (ch.delayMax) delayMax = num(ch.delayMax.newValue, PREF.delayMax);
+    if (ch.learned && ch.learned.newValue) learned = ch.learned.newValue;
     schedule();
   });
+
+  // ---- small helpers -----------------------------------------------------
+  const norm = (s) => String(s == null ? '' : s).normalize('NFC').replace(/\s+/g, ' ').trim().toLowerCase();
+  const pathOf = (u) => String(u || '').replace(/^https?:\/\/[^/]+/i, '');
+
+  // Site language code (localStorage.lang, e.g. en / zh / zt / ja).
+  function pageLang() {
+    try {
+      const l = localStorage.getItem('lang');
+      if (l) return String(l);
+    } catch {}
+    const h = String((document.documentElement && document.documentElement.lang) || 'en').toLowerCase();
+    if (h.startsWith('zh-hant') || h.startsWith('zh-tw') || h.startsWith('zh-hk')) return 'zt';
+    if (h.startsWith('zh')) return 'zh';
+    return h.split('-')[0] || 'en';
+  }
 
   // ---- country names, same source as the site ---------------------------
   let dn = null;
   let dnLang = '';
   function nameOf(cc) {
-    const lang = document.documentElement.lang || 'en';
+    const lang = (document.documentElement && document.documentElement.lang) || 'en';
     if (!dn || dnLang !== lang) {
       dnLang = lang;
       try {
@@ -62,16 +92,180 @@
       return up;
     }
   }
-  const norm = (s) => String(s == null ? '' : s).normalize('NFC').replace(/\s+/g, ' ').trim().toLowerCase();
 
-  // ---- find the right button --------------------------------------------
-  function resolve() {
+  // ---- sub-national regions (Advanced mode) ------------------------------
+  // ids are rflag:<8 hex> / rshape:<8 hex>; the hash is opaque, so the
+  // hash -> name table comes from regions-data.js (collected from the site,
+  // localized names per language).
+  function regionName(dir, hash) {
+    const g = typeof globalThis !== 'undefined' ? globalThis : self;
+    const map = (g && g.__SC_REGION_NAMES) || {};
+    const key = (dir === 'flags' ? 'rflag:' : 'rshape:') + String(hash || '').toLowerCase();
+    const v = map[key];
+    if (!v) return '';
+    if (typeof v === 'string') return pageLang() === 'en' ? v : '';
+    const lang = pageLang();
+    return v[lang] || v.en || '';
+  }
+
+  function shapeDigests() {
+    const g = typeof globalThis !== 'undefined' ? globalThis : self;
+    return (g && g.__SC_SHAPE_DIGESTS) || {};
+  }
+
+  // ---- picture fetching / identification --------------------------------
+  const fetchCache = new Map();
+  function fetchText(url) {
+    if (!url) return Promise.resolve('');
+    if (fetchCache.has(url)) return fetchCache.get(url);
+    const p = (async () => {
+      try {
+        const r = await fetch(url, { credentials: 'same-origin' });
+        if (!r || !r.ok) return '';
+        return await r.text();
+      } catch {
+        return '';
+      }
+    })();
+    fetchCache.set(url, p);
+    return p;
+  }
+
+  async function sha256Hex(text) {
+    try {
+      const g = typeof globalThis !== 'undefined' ? globalThis : self;
+      const c = g.crypto || (g.msCrypto);
+      if (!c || !c.subtle) return '';
+      const buf = await c.subtle.digest('SHA-256', new TextEncoder().encode(text));
+      return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+    } catch {
+      return '';
+    }
+  }
+
+  // flag-icons SVGs carry id="flag-icons-<cc>" (subdivision ids contain a dash
+  // and are rejected on purpose: only plain country codes resolve here).
+  function flagCcFromSvg(text) {
+    const m = /id="flag-icons-([a-z]{2})"/i.exec(String(text || ''));
+    return m ? m[1].toLowerCase() : '';
+  }
+
+  // Candidate names (normalized) for a flag picture url, plus a learning key.
+  async function namesForFlagPic(url) {
+    const out = [];
+    let key = '';
+    const s = pathOf(url);
+    const mr = /\/regions\/flags\/([0-9a-f]{6,20})\.(svg|png)(?:\?|$)/i.exec(s);
+    if (mr) {
+      const hex = mr[1].toLowerCase();
+      key = 'flags:' + hex;
+      const rn = regionName('flags', hex);
+      if (rn) out.push(norm(rn));
+      if (mr[2].toLowerCase() === 'svg') {
+        const txt = await fetchText(url);
+        const cc = flagCcFromSvg(txt);
+        if (cc) out.push(norm(nameOf(cc)));
+      }
+      return { names: out, key };
+    }
+    const ml = /\/(flags)\/([a-z]{2})\.svg(?:\?|$)/i.exec(s);
+    if (ml) return { names: [norm(nameOf(ml[2]))], key: 'flags:' + ml[2].toLowerCase() };
+    return { names: [], key: '' };
+  }
+
+  async function namesForShapePic(url) {
+    const out = [];
+    const s = pathOf(url);
+    const mr = /\/regions\/shapes\/([0-9a-f]{6,20})\.(svg|png)(?:\?|$)/i.exec(s);
+    if (mr) {
+      const hex = mr[1].toLowerCase();
+      const key = 'shapes:' + hex;
+      if (mr[2].toLowerCase() === 'svg') {
+        const txt = await fetchText(url);
+        if (txt) {
+          const dg = await sha256Hex(txt);
+          const cc = dg ? shapeDigests()[dg] : '';
+          if (cc) out.push(norm(nameOf(cc)));
+        }
+      }
+      if (!out.length) {
+        const rn = regionName('shapes', hex);
+        if (rn) out.push(norm(rn));
+      }
+      return { names: out, key };
+    }
+    const ml = /\/(shapes)\/([a-z]{2})\.svg(?:\?|$)/i.exec(s);
+    if (ml) return { names: [norm(nameOf(ml[2]))], key: 'shapes:' + ml[2].toLowerCase() };
+    return { names: [], key: '' };
+  }
+
+  // ---- learned fallback (from earlier reveals) ---------------------------
+  let learned = { text: {}, pick: {} };
+  function loadLearned() {
+    try {
+      chrome.storage.local.get({ learned: null }, (v) => {
+        if (v && v.learned && typeof v.learned === 'object') {
+          learned = { text: v.learned.text || {}, pick: v.learned.pick || {} };
+        }
+      });
+    } catch {}
+  }
+  loadLearned();
+
+  function learnedText(key) {
+    if (!key) return '';
+    const m = learned.text && learned.text[pageLang()];
+    return (m && m[key]) || '';
+  }
+  function learnedPick(prompt) {
+    const m = learned.pick && learned.pick[pageLang()];
+    return (m && m[norm(prompt).slice(0, 160)]) || '';
+  }
+  function saveLearned(section, lang, key, value) {
+    if (!section || !key || !value) return;
+    if (!learned[section]) learned[section] = {};
+    if (!learned[section][lang]) learned[section][lang] = {};
+    const bucket = learned[section][lang];
+    if (bucket[key] === value) return;
+    if (Object.keys(bucket).length >= 1200 && !(key in bucket)) return;
+    bucket[key] = value;
+    try {
+      chrome.storage.local.set({ learned });
+    } catch {}
+  }
+
+  // ---- choose the button -------------------------------------------------
+  function matchTextBtn(btns, wants) {
+    const tb = btns.filter((b) => !b.querySelector('img'));
+    for (const w of wants) {
+      if (!w) continue;
+      const exact = tb.find((b) => norm(b.textContent) === w);
+      if (exact) return exact;
+    }
+    let best = null;
+    let bestLen = 0;
+    for (const w of wants) {
+      if (!w) continue;
+      for (const b of tb) {
+        const t = norm(b.textContent);
+        if (t.includes(w) && w.length > bestLen) {
+          best = b;
+          bestLen = w.length;
+        }
+      }
+    }
+    return best;
+  }
+
+  // Returns { btn, key, kind } — kind 'pic' or 'pick' for learning, key the
+  // question key, btn the choice to click (or null).
+  async function resolve() {
     const box = document.getElementById('qbox');
-    if (!box || box.hidden) return null;
+    if (!box || box.hidden) return { btn: null, key: '', kind: '' };
     const wrap = document.getElementById('choices');
-    if (!wrap) return null;
+    if (!wrap) return { btn: null, key: '', kind: '' };
     const btns = [...wrap.querySelectorAll('button.choice, .choice')];
-    if (btns.length < 2) return null;
+    if (btns.length < 2) return { btn: null, key: '', kind: '' };
 
     const qimg = document.getElementById('qflag');
     const imgVisible = qimg && !qimg.hidden && qimg.getAttribute('src');
@@ -79,40 +273,100 @@
     const promptEl = document.getElementById('qtext');
     const prompt = promptEl ? promptEl.textContent : '';
 
-    // 1) A country flag or outline is on screen: its cc is in the url.
-    const m = src.match(/\/(flags|shapes)\/([a-z]{2})\.svg(?:\?|$)/i);
-    if (m) {
-      const cc = m[2];
-      const want = norm(nameOf(cc));
-      const textBtns = btns.filter((b) => !b.querySelector('img'));
-      let hit = textBtns.find((b) => norm(b.textContent) === want);
-      if (!hit && want) hit = textBtns.find((b) => norm(b.textContent).includes(want));
-      if (hit) return hit;
-      return null;
+    // 1) A picture is on screen (country or region flag / outline).
+    if (src) {
+      let info = null;
+      if (/\/regions\/flags\/|\/flags\//i.test(src)) info = await namesForFlagPic(src);
+      else if (/\/regions\/shapes\/|\/shapes\//i.test(src)) info = await namesForShapePic(src);
+      if (info) {
+        const wants = [...info.names];
+        const lt = learnedText(info.key);
+        if (lt) wants.push(norm(lt));
+        const hit = matchTextBtn(btns, wants);
+        return { btn: hit || null, key: info.key, kind: 'pic' };
+      }
+      return { btn: null, key: '', kind: '' };
     }
 
-    // 2) flagpick: the prompt names a country, the choices are flags.
+    // 2) flagpick: the prompt names a country (or a region), the choices are flags.
     const flagBtns = btns.filter((b) => b.querySelector('img'));
     if (flagBtns.length && prompt) {
       const np = norm(prompt);
-      let best = null;
-      let bestLen = 0;
+      const wants = []; // { btn, names: [] }
       for (const b of flagBtns) {
         const im = b.querySelector('img');
         const s = im ? im.currentSrc || im.src || im.getAttribute('src') || '' : '';
-        const mm = s.match(/\/flags\/([a-z]{2})\.svg/i);
-        if (!mm) continue;
-        const nm = norm(nameOf(mm[1]));
-        if (!nm) continue;
-        if (np.includes(nm) && nm.length > bestLen) {
-          best = b;
-          bestLen = nm.length;
+        const info = await namesForFlagPic(s);
+        if (info.names.length) wants.push({ b, names: info.names });
+      }
+      // learned pick: previous reveal stored the right option's image path
+      const lp = learnedPick(prompt);
+      if (lp) {
+        const hit = flagBtns.find((b) => {
+          const im = b.querySelector('img');
+          const s = im ? pathOf(im.currentSrc || im.src || im.getAttribute('src')) : '';
+          return s === lp;
+        });
+        if (hit) return { btn: hit, key: '', kind: '' };
+      }
+      let best = null;
+      let bestLen = 0;
+      for (const { b, names } of wants) {
+        for (const nm of names) {
+          if (!nm) continue;
+          if (np.includes(nm) && nm.length > bestLen) {
+            best = b;
+            bestLen = nm.length;
+          }
         }
       }
-      if (best) return best;
+      if (best) return { btn: best, key: '', kind: '' };
+      return { btn: null, key: norm(prompt).slice(0, 160), kind: 'pick' };
     }
+    return { btn: null, key: '', kind: '' };
+  }
 
-    return null;
+  // ---- learn from a reveal when we had no answer -------------------------
+  let learn = null; // { sig, kind, key }
+  function currentSig() {
+    const qimg = document.getElementById('qflag');
+    const src = qimg && !qimg.hidden ? qimg.currentSrc || qimg.src || qimg.getAttribute('src') || '' : '';
+    const promptEl = document.getElementById('qtext');
+    const prompt = promptEl ? promptEl.textContent : '';
+    return src ? 'p:' + pathOf(src) : 't:' + prompt;
+  }
+  function ensureLearn(sig, kind, key) {
+    if (!kind || !key) return;
+    if (learn && learn.sig === sig) return;
+    learn = { sig, kind, key };
+    const lang = pageLang();
+    let tries = 0;
+    const iv = setInterval(() => {
+      tries++;
+      if (!enabled || !learn || learn.sig !== sig || tries > 80) {
+        clearInterval(iv);
+        return;
+      }
+      if (currentSig() !== sig) {
+        clearInterval(iv);
+        return;
+      }
+      const wrap = document.getElementById('choices');
+      if (!wrap) return;
+      const right = [...wrap.querySelectorAll('button.choice, .choice')].find(
+        (b) => b.classList && typeof b.classList.contains === 'function' && b.classList.contains('right'),
+      );
+      if (!right) return;
+      clearInterval(iv);
+      let val = '';
+      if (kind === 'pic') val = String(right.textContent || '').trim();
+      else {
+        const im = right.querySelector('img');
+        val = im ? pathOf(im.currentSrc || im.src || im.getAttribute('src')) : '';
+      }
+      if (val) saveLearned(kind === 'pic' ? 'text' : 'pick', lang, key, val);
+      if (learn && learn.sig === sig) learn = null;
+    }, 250);
   }
 
   // ---- click -------------------------------------------------------------
@@ -162,22 +416,33 @@
   }
 
   // ---- watch for a new question -----------------------------------------
-  function tick() {
-    if (!enabled) return;
-    let btn = null;
+  let busy = false;
+  async function tick() {
+    if (!enabled || busy) return;
+    busy = true;
     try {
-      btn = resolve();
-    } catch (e) {
-      console.warn(TAG, e);
+      let res = null;
+      try {
+        res = await resolve();
+      } catch (e) {
+        console.warn(TAG, e);
+      }
+      const btn = res && res.btn;
+      if (!btn) {
+        if (res && res.kind && res.key) ensureLearn(currentSig(), res.kind, res.key);
+        return;
+      }
+      if (handled.has(btn)) return;
+      handled.add(btn);
+      const lo = Math.min(delayMin, delayMax);
+      const hi = Math.max(delayMin, delayMax);
+      const delay = lo + Math.random() * Math.max(0, hi - lo);
+      console.log(TAG, 'answer in', Math.round(delay), 'ms ->', btn.textContent.trim().slice(0, 40));
+      const b = btn;
+      setTimeout(() => doClick(b), delay);
+    } finally {
+      busy = false;
     }
-    if (!btn || handled.has(btn)) return;
-    handled.add(btn);
-    const lo = Math.min(delayMin, delayMax);
-    const hi = Math.max(delayMin, delayMax);
-    const delay = lo + Math.random() * Math.max(0, hi - lo);
-    console.log(TAG, 'answer in', Math.round(delay), 'ms ->', btn.textContent.trim().slice(0, 40));
-    const b = btn;
-    setTimeout(() => doClick(b), delay);
   }
 
   function schedule() {

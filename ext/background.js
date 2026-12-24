@@ -40,11 +40,19 @@ async function trustedClick(tabId, x, y) {
     // at least two), and remembers the last trusted press to tell a human click from
     // a scripted one. Move a little, then press and release.
     const jitter = () => (Math.random() - 0.5) * 6;
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     await cmd('Input.dispatchMouseEvent', { type: 'mouseMoved', x: x - 24 + jitter(), y: y - 16 + jitter(), button: 'none', buttons: 0 });
+    await sleep(12 + Math.random() * 18);
     await cmd('Input.dispatchMouseEvent', { type: 'mouseMoved', x: x - 8 + jitter(), y: y - 6 + jitter(), button: 'none', buttons: 0 });
+    await sleep(12 + Math.random() * 18);
     await cmd('Input.dispatchMouseEvent', { type: 'mouseMoved', x: x + jitter(), y: y + jitter(), button: 'none', buttons: 0 });
+    await sleep(10 + Math.random() * 16);
     await cmd('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, button: 'none', buttons: 0 });
+    await sleep(30 + Math.random() * 60);
     await cmd('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', buttons: 1, clickCount: 1 });
+    // The site records how long the button was held (p[2]) and flags a click
+    // that took no time at all.
+    await sleep(45 + Math.random() * 85);
     await cmd('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', buttons: 0, clickCount: 1 });
     return { ok: true };
   } catch (e) {

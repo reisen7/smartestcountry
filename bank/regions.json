@@ -1,0 +1,2886 @@
+{
+ "generatedAt": "2026-12-24T10:07:38.971Z",
+ "source": "https://smartestcountry.com",
+ "notes": {
+  "what": "Advanced-mode sub-national questions: rflag:<hash> (flags quiz) and rshape:<hash> (shapes quiz).",
+  "answer": "The right choice is the one whose text equals the region name of the id, in the interface language (ws lang).",
+  "names": "names.<lang> -> localized region name shown as the choice text.",
+  "pictures": "https://smartestcountry.com/regions/<flags|shapes>/<hash>.png|svg"
+ },
+ "count": 221,
+ "regions": [
+  {
+   "id": "rflag:008f69a2",
+   "hash": "008f69a2",
+   "quiz": "flag",
+   "sub": "region",
+   "of": "",
+   "pic": "/regions/flags/008f69a2.svg",
+   "names": {
+    "en": "Puerto Rico",
+    "zh": "波多黎各",
+    "zt": "波多黎各"
+   }
+  },
+  {
+   "id": "rflag:01a19441",
+   "hash": "01a19441",
+   "quiz": "flag",
+   "sub": "state",
+   "of": "US",
+   "pic": "/regions/flags/01a19441.png",
+   "names": {
+    "en": "Hawaii",
+    "zh": "夏威夷州",
+    "zt": "夏威夷州"
+   }
+  },
+  {
+   "id": "rflag:02ebe2af",
+   "hash": "02ebe2af",
+   "quiz": "flag",
+   "sub": "prefecture",
+   "of": "JP",
+   "pic": "/regions/flags/02ebe2af.png",
+   "names": {
+    "en": "Aichi",
+    "zh": "爱知县",
+    "zt": "愛知縣"
+   }
+  },
+  {
+   "id": "rflag:07faa800",
+   "hash": "07faa800",
+   "quiz": "flag",
+   "sub": "state",
+   "of": "DE",
+   "pic": "/regions/flags/07faa800.png",
+   "names": {
+    "en": "North Rhine-Westphalia",
+    "zh": "北莱茵-威斯特法伦州",
+    "zt": "北萊茵-威斯特法連邦"
+   }
+  },
+  {
+   "id": "rflag:0ad4cf17",
+   "hash": "0ad4cf17",
+   "quiz": "flag",
+   "sub": "province",
+   "of": "AR",
+   "pic": "/regions/flags/0ad4cf17.png",
+   "names": {
+    "en": "Buenos Aires",
+    "zh": "布宜诺斯艾利斯省",
+    "zt": "布宜諾斯艾利斯省"
+   }
+  },
+  {
+   "id": "rflag:0c6fd266",
+   "hash": "0c6fd266",
+   "quiz": "flag",
+   "sub": "region",
+   "of": "AU",
+   "pic": "/regions/flags/0c6fd266.png",
+   "names": {
+    "en": "Australian Capital Territory",
+    "zh": "澳大利亚首都特区",
+    "zt": "澳大利亞首都特區"
+   }
+  },
+  {
+   "id": "rflag:0e986943",
+   "hash": "0e986943",
+   "quiz": "flag",
+   "sub": "state",
+   "of": "US",
+   "pic": "/regions/flags/0e986943.png",
+   "names": {
+    "en": "New Mexico",
+    "zh": "新墨西哥州",
+    "zt": "新墨西哥州"
+   }
+  },
+  {
+   "id": "rflag:10e726ee",
+   "hash": "10e726ee",
+   "quiz": "flag",
+   "sub": "prefecture",
+   "of": "JP",
+   "pic": "/regions/flags/10e726ee.png",
+   "names": {
+    "en": "Fukuoka",
+    "zh": "福冈县",
+    "zt": "福岡縣"
+   }
+  },
+  {
+   "id": "rflag:13d3bbff",
+   "hash": "13d3bbff",
+   "quiz": "flag",
+   "sub": "region",
+   "of": "",
+   "pic": "/regions/flags/13d3bbff.svg",
+   "names": {
+    "en": "Åland",
+    "zh": "奥兰",
+    "zt": "奧蘭"
+   }
+  },
+  {
+   "id": "rflag:18e6d9d7",
+   "hash": "18e6d9d7",
+   "quiz": "flag",
+   "sub": "region",
+   "of": "",
+   "pic": "/regions/flags/18e6d9d7.svg",
+   "names": {
+    "en": "Aruba",
+    "zh": "阿鲁巴",
+    "zt": "阿魯巴"
+   }
+  },
+  {
+   "id": "rflag:194cf18a",
+   "hash": "194cf18a",
+   "quiz": "flag",
+   "sub": "prefecture",
+   "of": "JP",
+   "pic": "/regions/flags/194cf18a.png",
+   "names": {
+    "en": "Kyoto",
+    "zh": "京都府",
+    "zt": "京都府"
+   }
+  },
+  {
+   "id": "rflag:1db52cb8",
+   "hash": "1db52cb8",
+   "quiz": "flag",
+   "sub": "ukc",
+   "of": "GB",
+   "pic": "/regions/flags/1db52cb8.svg",
+   "names": {
+    "en": "Wales",
+    "zh": "威尔士",
+    "zt": "威爾斯"
+   }
+  },
+  {
+   "id": "rflag:1e45b7dc",
+   "hash": "1e45b7dc",
+   "quiz": "flag",
+   "sub": "region",
+   "of": "BE",
+   "pic": "/regions/flags/1e45b7dc.png",
+   "names": {
+    "en": "Wallonia",
+    "zh": "瓦隆",
+    "zt": "瓦隆"
+   }
+  },
+  {
+   "id": "rflag:1e5edfd4",
+   "hash": "1e5edfd4",
+   "quiz": "flag",
+   "sub": "state",
+   "of": "AU",
+   "pic": "/regions/flags/1e5edfd4.png",
+   "names": {
+    "en": "Western Australia",
+    "zh": "西澳大利亚州",
+    "zt": "西澳州"
+   }
+  },
+  {
+   "id": "rflag:1f26d768",
+   "hash": "1f26d768",
+   "quiz": "flag",
+   "sub": "state",
+   "of": "DE",
+   "pic": "/regions/flags/1f26d768.png",
+   "names": {
+    "en": "Saxony",
+    "zh": "萨克森州",
+    "zt": "薩克森州"
+   }
+  },
+  {
+   "id": "rflag:1fc6d41b",
+   "hash": "1fc6d41b",
+   "quiz": "flag",
+   "sub": "state",
+   "of": "AU",
+   "pic": "/regions/flags/1fc6d41b.png",
+   "names": {
+    "en": "Queensland",
+    "zh": "昆士兰州",
+    "zt": "昆士蘭州"
+   }
+  },
+  {
+   "id": "rflag:22b2e76e",
+   "hash": "22b2e76e",
+   "quiz": "flag",
+   "sub": "state",
+   "of": "DE",
+   "pic": "/regions/flags/22b2e76e.png",
+   "names": {
+    "en": "Brandenburg",
+    "zh": "勃兰登堡州",
+    "zt": "勃蘭登堡州"
+   }
+  },
+  {
+   "id": "rflag:23e6cb7a",
+   "hash": "23e6cb7a",
+   "quiz": "flag",
+   "sub": "province",
+   "of": "NL",
+   "pic": "/regions/flags/23e6cb7a.png",
+   "names": {
+    "en": "Friesland",
+    "zh": "弗里斯兰省",
+    "zt": "弗里斯蘭省"
+   }
+  },
+  {
+   "id": "rflag:2421c71a",
+   "hash": "2421c71a",
+   "quiz": "flag",
+   "sub": "region",
+   "of": "CA",
+   "pic": "/regions/flags/2421c71a.png",
+   "names": {
+    "en": "Nunavut",
+    "zh": "努纳武特",
+    "zt": "努納武特"
+   }
+  },
+  {
+   "id": "rflag:260aad81",
+   "hash": "260aad81",
+   "quiz": "flag",
+   "sub": "province",
+   "of": "NL",
+   "pic": "/regions/flags/260aad81.png",
+   "names": {
+    "en": "Groningen",
+    "zh": "格罗宁根省",
+    "zt": "格羅寧根省"
+   }
+  },
+  {
+   "id": "rflag:2aa80224",
+   "hash": "2aa80224",
+   "quiz": "flag",
+   "sub": "state",
+   "of": "AU",
+   "pic": "/regions/flags/2aa80224.png",
+   "names": {
+    "en": "Victoria",
+    "zh": "维多利亚州",
+    "zt": "維多利亞州"
+   }
+  },
+  {
+   "id": "rflag:31275bdd",
+   "hash": "31275bdd",
+   "quiz": "flag",
+   "sub": "canton",
+   "of": "CH",
+   "pic": "/regions/flags/31275bdd.png",
+   "names": {
+    "en": "Bern",
+    "zh": "伯恩州",
+    "zt": "伯恩州"
+   }
+  },
+  {
+   "id": "rflag:3148652f",
+   "hash": "3148652f",
+   "quiz": "flag",
+   "sub": "state",
+   "of": "BR",
+   "pic": "/regions/flags/3148652f.png",
+   "names": {
+    "en": "Minas Gerais",
+    "zh": "米纳斯吉拉斯州",
+    "zt": "米納斯吉拉斯州"
+   }
+  },
+  {
+   "id": "rflag:347f0983",
+   "hash": "347f0983",
+   "quiz": "flag",
+   "sub": "region",
+   "of": "BE",
+   "pic": "/regions/flags/347f0983.png",
+   "names": {
+    "en": "Brussels-Capital Region",
+    "zh": "布鲁塞尔首都大区",
+    "zt": "布魯塞爾首都大區"
+   }
+  },
+  {
+   "id": "rflag:38da2f40",
+   "hash": "38da2f40",
+   "quiz": "flag",
+   "sub": "state",
+   "of": "BR",
+   "pic": "/regions/flags/38da2f40.png",
+   "names": {
+    "en": "Bahia",
+    "zh": "巴伊亚州",
+    "zt": "巴伊亞州"
+   }
+  },
+  {
+   "id": "rflag:3c653c96",
+   "hash": "3c653c96",
+   "quiz": "flag",
+   "sub": "region",
+   "of": "IT",
+   "pic": "/regions/flags/3c653c96.png",
+   "names": {
+    "en": "Lombardy",
+    "zh": "伦巴第",
+    "zt": "倫巴底"
+   }
+  },
+  {
+   "id": "rflag:3d325b45",
+   "hash": "3d325b45",
+   "quiz": "flag",
+   "sub": "region",
+   "of": "",
+   "pic": "/regions/flags/3d325b45.svg",
+   "names": {
+    "en": "Jersey",
+    "zh": "泽西",
+    "zt": "澤西"
+   }
+  },
+  {
+   "id": "rflag:3e18dc08",
+   "hash": "3e18dc08",
+   "quiz": "flag",
+   "sub": "state",
+   "of": "DE",
+   "pic": "/regions/flags/3e18dc08.png",
+   "names": {
+    "en": "Lower Saxony",
+    "zh": "下萨克森州",
+    "zt": "下薩克森州"
+   }
+  },
+  {
+   "id": "rflag:439471c7",
+   "hash": "439471c7",
+   "quiz": "flag",
+   "sub": "region",
+   "of": "ES",
+   "pic": "/regions/flags/439471c7.svg",
+   "names": {
+    "en": "Basque Country",
+    "zh": "巴斯克地区",
+    "zt": "巴斯克地區"
+   }
+  },
+  {
+   "id": "rflag:4cc75a37",
+   "hash": "4cc75a37",
+   "quiz": "flag",
+   "sub": "prefecture",
+   "of": "JP",
+   "pic": "/regions/flags/4cc75a37.png",
+   "names": {
+    "en": "Hokkaido",
+    "zh": "北海道",
+    "zt": "北海道"
+   }
+  },
+  {
+   "id": "rflag:5289fac6",
+   "hash": "5289fac6",
+   "quiz": "flag",
+   "sub": "state",
+   "of": "US",
+   "pic": "/regions/flags/5289fac6.png",
+   "names": {
+    "en": "Arizona",
+    "zh": "亚利桑那州",
+    "zt": "亞利桑那州"
+   }
+  },
+  {
+   "id": "rflag:5638d99e",
+   "hash": "5638d99e",
+   "quiz": "flag",
+   "sub": "state",
+   "of": "AU",
+   "pic": "/regions/flags/5638d99e.png",
+   "names": {
+    "en": "Tasmania",
+    "zh": "塔斯马尼亚州",
+    "zt": "塔斯馬尼亞州"
+   }
+  },
+  {
+   "id": "rflag:588fcee1",
+   "hash": "588fcee1",
+   "quiz": "flag",
+   "sub": "region",
+   "of": "RU",
+   "pic": "/regions/flags/588fcee1.png",
+   "names": {
+    "en": "Sakha Republic",
+    "zh": "萨哈共和国",
+    "zt": "薩哈（雅庫特）共和國"
+   }
+  },
+  {
+   "id": "rflag:5baf0878",
+   "hash": "5baf0878",
+   "quiz": "flag",
+   "sub": "state",
+   "of": "DE",
+   "pic": "/regions/flags/5baf0878.png",
+   "names": {
+    "en": "Berlin",
+    "zh": "柏林",
+    "zt": "柏林"
+   }
+  },
+  {
+   "id": "rflag:5f1ffda2",
+   "hash": "5f1ffda2",
+   "quiz": "flag",
+   "sub": "region",
+   "of": "IT",
+   "pic": "/regions/flags/5f1ffda2.png",
+   "names": {
+    "en": "Piedmont",
+    "zh": "皮埃蒙特",
+    "zt": "皮埃蒙特"
+   }
+  },
+  {
+   "id": "rflag:63ae3871",
+   "hash": "63ae3871",
+   "quiz": "flag",
+   "sub": "region",
+   "of": "ES",
+   "pic": "/regions/flags/63ae3871.png",
+   "names": {
+    "en": "Asturias",
+    "zh": "阿斯图里亚斯",
+    "zt": "阿斯圖里亞斯"
+   }
+  },
+  {
+   "id": "rflag:641c830c",
+   "hash": "641c830c",
+   "quiz": "flag",
+   "sub": "province",
+   "of": "CA",
+   "pic": "/regions/flags/641c830c.png",
+   "names": {
+    "en": "Ontario",
+    "zh": "安大略省",
+    "zt": "安大略省"
+   }
+  },
+  {
+   "id": "rflag:6d98ff31",
+   "hash": "6d98ff31",
+   "quiz": "flag",
+   "sub": "region",
+   "of": "RU",
+   "pic": "/regions/flags/6d98ff31.png",
+   "names": {
+    "en": "Bashkortostan",
+    "zh": "巴什科尔托斯坦共和国",
+    "zt": "巴什科爾托斯坦共和國"
+   }
+  },
+  {
+   "id": "rflag:6dfc6e39",
+   "hash": "6dfc6e39",
+   "quiz": "flag",
+   "sub": "state",
+   "of": "MY",
+   "pic": "/regions/flags/6dfc6e39.png",
+   "names": {
+    "en": "Johor",
+    "zh": "柔佛州",
+    "zt": "柔佛州"
+   }
+  },
+  {
+   "id": "rflag:716f7048",
+   "hash": "716f7048",
+   "quiz": "flag",
+   "sub": "province",
+   "of": "CA",
+   "pic": "/regions/flags/716f7048.png",
+   "names": {
+    "en": "British Columbia",
+    "zh": "不列颠哥伦比亚省",
+    "zt": "不列顛哥倫比亞省"
+   }
+  },
+  {
+   "id": "rflag:72ce890b",
+   "hash": "72ce890b",
+   "quiz": "flag",
+   "sub": "state",
+   "of": "US",
+   "pic": "/regions/flags/72ce890b.png",
+   "names": {
+    "en": "Maryland",
+    "zh": "马里兰州",
+    "zt": "馬里蘭州"
+   }
+  },
+  {
+   "id": "rflag:75589f42",
+   "hash": "75589f42",
+   "quiz": "flag",
+   "sub": "region",
+   "of": "ES",
+   "pic": "/regions/flags/75589f42.png",
+   "names": {
+    "en": "Canary Islands",
+    "zh": "加那利群岛",
+    "zt": "加納利群島"
+   }
+  },
+  {
+   "id": "rflag:796d1a45",
+   "hash": "796d1a45",
+   "quiz": "flag",
+   "sub": "region",
+   "of": "ES",
+   "pic": "/regions/flags/796d1a45.png",
+   "names": {
+    "en": "Catalonia",
+    "zh": "加泰罗尼亚",
+    "zt": "加泰羅尼亞"
+   }
+  },
+  {
+   "id": "rflag:79c4ac66",
+   "hash": "79c4ac66",
+   "quiz": "flag",
+   "sub": "region",
+   "of": "ES",
+   "pic": "/regions/flags/79c4ac66.png",
+   "names": {
+    "en": "Valencian Community",
+    "zh": "巴伦西亚",
+    "zt": "瓦倫西亞"
+   }
+  },
+  {
+   "id": "rflag:7a6f226a",
+   "hash": "7a6f226a",
+   "quiz": "flag",
+   "sub": "region",
+   "of": "RU",
+   "pic": "/regions/flags/7a6f226a.png",
+   "names": {
+    "en": "Kamchatka",
+    "zh": "堪察加边疆区",
+    "zt": "堪察加邊疆區"
+   }
+  },
+  {
+   "id": "rflag:7ae554dc",
+   "hash": "7ae554dc",
+   "quiz": "flag",
+   "sub": "region",
+   "of": "",
+   "pic": "/regions/flags/7ae554dc.svg",
+   "names": {
+    "en": "Azores",
+    "zh": "亚速尔群岛",
+    "zt": "亞速爾群島"
+   }
+  },
+  {
+   "id": "rflag:8414dd9f",
+   "hash": "8414dd9f",
+   "quiz": "flag",
+   "sub": "state",
+   "of": "US",
+   "pic": "/regions/flags/8414dd9f.png",
+   "names": {
+    "en": "Texas",
+    "zh": "得克萨斯州",
+    "zt": "德克薩斯州"
+   }
+  },
+  {
+   "id": "rflag:87bfb59b",
+   "hash": "87bfb59b",
+   "quiz": "flag",
+   "sub": "province",
+   "of": "NL",
+   "pic": "/regions/flags/87bfb59b.png",
+   "names": {
+    "en": "North Holland",
+    "zh": "北荷兰省",
+    "zt": "北荷蘭省"
+   }
+  },
+  {
+   "id": "rflag:886bcaea",
+   "hash": "886bcaea",
+   "quiz": "flag",
+   "sub": "state",
+   "of": "BR",
+   "pic": "/regions/flags/886bcaea.png",
+   "names": {
+    "en": "Amazonas",
+    "zh": "亚马孙州",
+    "zt": "亞馬遜州"
+   }
+  },
+  {
+   "id": "rflag:8af8e3f0",
+   "hash": "8af8e3f0",
+   "quiz": "flag",
+   "sub": "region",
+   "of": "",
+   "pic": "/regions/flags/8af8e3f0.svg",
+   "names": {
+    "en": "French Polynesia",
+    "zh": "法属波利尼西亚",
+    "zt": "法屬玻里尼西亞"
+   }
+  },
+  {
+   "id": "rflag:8d4475de",
+   "hash": "8d4475de",
+   "quiz": "flag",
+   "sub": "region",
+   "of": "",
+   "pic": "/regions/flags/8d4475de.svg",
+   "names": {
+    "en": "Guernsey",
+    "zh": "根西",
+    "zt": "根西"
+   }
+  },
+  {
+   "id": "rflag:8d9e3dbe",
+   "hash": "8d9e3dbe",
+   "quiz": "flag",
+   "sub": "state",
+   "of": "US",
+   "pic": "/regions/flags/8d9e3dbe.png",
+   "names": {
+    "en": "Alaska",
+    "zh": "阿拉斯加州",
+    "zt": "阿拉斯加州"
+   }
+  },
+  {
+   "id": "rflag:90d74a2c",
+   "hash": "90d74a2c",
+   "quiz": "flag",
+   "sub": "state",
+   "of": "DE",
+   "pic": "/regions/flags/90d74a2c.png",
+   "names": {
+    "en": "Bavaria",
+    "zh": "巴伐利亚州",
+    "zt": "巴伐利亞州"
+   }
+  },
+  {
+   "id": "rflag:93d44112",
+   "hash": "93d44112",
+   "quiz": "flag",
+   "sub": "state",
+   "of": "AU",
+   "pic": "/regions/flags/93d44112.png",
+   "names": {
+    "en": "South Australia",
+    "zh": "南澳大利亚州",
+    "zt": "南澳州"
+   }
+  },
+  {
+   "id": "rflag:97f33daa",
+   "hash": "97f33daa",
+   "quiz": "flag",
+   "sub": "state",
+   "of": "BR",
+   "pic": "/regions/flags/97f33daa.png",
+   "names": {
+    "en": "Pernambuco",
+    "zh": "伯南布哥州",
+    "zt": "伯南布科州"
+   }
+  },
+  {
+   "id": "rflag:9d124a77",
+   "hash": "9d124a77",
+   "quiz": "flag",
+   "sub": "province",
+   "of": "CA",
+   "pic": "/regions/flags/9d124a77.png",
+   "names": {
+    "en": "Quebec",
+    "zh": "魁北克省",
+    "zt": "魁北克省"
+   }
+  },
+  {
+   "id": "rflag:9f73bc78",
+   "hash": "9f73bc78",
+   "quiz": "flag",
+   "sub": "state",
+   "of": "BR",
+   "pic": "/regions/flags/9f73bc78.png",
+   "names": {
+    "en": "Pará",
+    "zh": "帕拉州",
+    "zt": "帕拉州"
+   }
+  },
+  {
+   "id": "rflag:9fb064c9",
+   "hash": "9fb064c9",
+   "quiz": "flag",
+   "sub": "region",
+   "of": "",
+   "pic": "/regions/flags/9fb064c9.png",
+   "names": {
+    "en": "Zanzibar",
+    "zh": "桑给巴尔",
+    "zt": "桑給巴爾"
+   }
+  },
+  {
+   "id": "rflag:a0d59794",
+   "hash": "a0d59794",
+   "quiz": "flag",
+   "sub": "province",
+   "of": "CA",
+   "pic": "/regions/flags/a0d59794.png",
+   "names": {
+    "en": "Manitoba",
+    "zh": "马尼托巴省",
+    "zt": "曼尼托巴省"
+   }
+  },
+  {
+   "id": "rflag:a6271dbf",
+   "hash": "a6271dbf",
+   "quiz": "flag",
+   "sub": "region",
+   "of": "IT",
+   "pic": "/regions/flags/a6271dbf.png",
+   "names": {
+    "en": "Liguria",
+    "zh": "利古里亚",
+    "zt": "利古里亞"
+   }
+  },
+  {
+   "id": "rflag:a64182bb",
+   "hash": "a64182bb",
+   "quiz": "flag",
+   "sub": "region",
+   "of": "RU",
+   "pic": "/regions/flags/a64182bb.png",
+   "names": {
+    "en": "Kaliningrad",
+    "zh": "加里宁格勒州",
+    "zt": "加里寧格勒州"
+   }
+  },
+  {
+   "id": "rflag:a8408d7e",
+   "hash": "a8408d7e",
+   "quiz": "flag",
+   "sub": "region",
+   "of": "",
+   "pic": "/regions/flags/a8408d7e.svg",
+   "names": {
+    "en": "Bermuda",
+    "zh": "百慕大",
+    "zt": "百慕達"
+   }
+  },
+  {
+   "id": "rflag:a980f8d6",
+   "hash": "a980f8d6",
+   "quiz": "flag",
+   "sub": "canton",
+   "of": "CH",
+   "pic": "/regions/flags/a980f8d6.png",
+   "names": {
+    "en": "Zurich",
+    "zh": "苏黎世州",
+    "zt": "蘇黎世州"
+   }
+  },
+  {
+   "id": "rflag:abb69cb8",
+   "hash": "abb69cb8",
+   "quiz": "flag",
+   "sub": "canton",
+   "of": "CH",
+   "pic": "/regions/flags/abb69cb8.png",
+   "names": {
+    "en": "Ticino",
+    "zh": "提契诺州",
+    "zt": "提契諾州"
+   }
+  },
+  {
+   "id": "rflag:abe7a2bd",
+   "hash": "abe7a2bd",
+   "quiz": "flag",
+   "sub": "prefecture",
+   "of": "JP",
+   "pic": "/regions/flags/abe7a2bd.png",
+   "names": {
+    "en": "Okinawa",
+    "zh": "冲绳县",
+    "zt": "沖繩縣"
+   }
+  },
+  {
+   "id": "rflag:ac99eb32",
+   "hash": "ac99eb32",
+   "quiz": "flag",
+   "sub": "state",
+   "of": "AU",
+   "pic": "/regions/flags/ac99eb32.png",
+   "names": {
+    "en": "New South Wales",
+    "zh": "新南威尔士州",
+    "zt": "新南威爾斯州"
+   }
+  },
+  {
+   "id": "rflag:b8175c4d",
+   "hash": "b8175c4d",
+   "quiz": "flag",
+   "sub": "ukc",
+   "of": "GB",
+   "pic": "/regions/flags/b8175c4d.svg",
+   "names": {
+    "en": "England",
+    "zh": "英格兰",
+    "zt": "英格蘭"
+   }
+  },
+  {
+   "id": "rflag:b8aa5a73",
+   "hash": "b8aa5a73",
+   "quiz": "flag",
+   "sub": "province",
+   "of": "CA",
+   "pic": "/regions/flags/b8aa5a73.png",
+   "names": {
+    "en": "Newfoundland and Labrador",
+    "zh": "纽芬兰-拉布拉多省",
+    "zt": "紐芬蘭-拉布拉多省"
+   }
+  },
+  {
+   "id": "rflag:b990242b",
+   "hash": "b990242b",
+   "quiz": "flag",
+   "sub": "region",
+   "of": "",
+   "pic": "/regions/flags/b990242b.svg",
+   "names": {
+    "en": "Isle of Man",
+    "zh": "马恩岛",
+    "zt": "曼島"
+   }
+  },
+  {
+   "id": "rflag:bc72eb70",
+   "hash": "bc72eb70",
+   "quiz": "flag",
+   "sub": "region",
+   "of": "",
+   "pic": "/regions/flags/bc72eb70.svg",
+   "names": {
+    "en": "Faroe Islands",
+    "zh": "法罗群岛",
+    "zt": "法羅群島"
+   }
+  },
+  {
+   "id": "rflag:bd117f97",
+   "hash": "bd117f97",
+   "quiz": "flag",
+   "sub": "state",
+   "of": "DE",
+   "pic": "/regions/flags/bd117f97.png",
+   "names": {
+    "en": "Hamburg",
+    "zh": "汉堡",
+    "zt": "漢堡"
+   }
+  },
+  {
+   "id": "rflag:bd1bcfce",
+   "hash": "bd1bcfce",
+   "quiz": "flag",
+   "sub": "region",
+   "of": "ES",
+   "pic": "/regions/flags/bd1bcfce.png",
+   "names": {
+    "en": "Galicia",
+    "zh": "加利西亚",
+    "zt": "加利西亞"
+   }
+  },
+  {
+   "id": "rflag:becea533",
+   "hash": "becea533",
+   "quiz": "flag",
+   "sub": "province",
+   "of": "CA",
+   "pic": "/regions/flags/becea533.png",
+   "names": {
+    "en": "Alberta",
+    "zh": "阿尔伯塔省",
+    "zt": "亞伯達省"
+   }
+  },
+  {
+   "id": "rflag:c052c29f",
+   "hash": "c052c29f",
+   "quiz": "flag",
+   "sub": "state",
+   "of": "BR",
+   "pic": "/regions/flags/c052c29f.png",
+   "names": {
+    "en": "São Paulo",
+    "zh": "圣保罗州",
+    "zt": "聖保羅州"
+   }
+  },
+  {
+   "id": "rflag:c5b5e67b",
+   "hash": "c5b5e67b",
+   "quiz": "flag",
+   "sub": "region",
+   "of": "",
+   "pic": "/regions/flags/c5b5e67b.svg",
+   "names": {
+    "en": "Greenland",
+    "zh": "格陵兰",
+    "zt": "格陵蘭"
+   }
+  },
+  {
+   "id": "rflag:c821b45b",
+   "hash": "c821b45b",
+   "quiz": "flag",
+   "sub": "region",
+   "of": "RU",
+   "pic": "/regions/flags/c821b45b.png",
+   "names": {
+    "en": "Tatarstan",
+    "zh": "鞑靼斯坦共和国",
+    "zt": "韃靼斯坦共和國"
+   }
+  },
+  {
+   "id": "rflag:ce1291ab",
+   "hash": "ce1291ab",
+   "quiz": "flag",
+   "sub": "region",
+   "of": "AU",
+   "pic": "/regions/flags/ce1291ab.png",
+   "names": {
+    "en": "Northern Territory",
+    "zh": "北领地",
+    "zt": "北領地"
+   }
+  },
+  {
+   "id": "rflag:cf090f4a",
+   "hash": "cf090f4a",
+   "quiz": "flag",
+   "sub": "ukc",
+   "of": "GB",
+   "pic": "/regions/flags/cf090f4a.svg",
+   "names": {
+    "en": "Scotland",
+    "zh": "苏格兰",
+    "zt": "蘇格蘭"
+   }
+  },
+  {
+   "id": "rflag:cf850ab0",
+   "hash": "cf850ab0",
+   "quiz": "flag",
+   "sub": "prefecture",
+   "of": "JP",
+   "pic": "/regions/flags/cf850ab0.png",
+   "names": {
+    "en": "Tokyo",
+    "zh": "东京都",
+    "zt": "東京都"
+   }
+  },
+  {
+   "id": "rflag:d2609c8b",
+   "hash": "d2609c8b",
+   "quiz": "flag",
+   "sub": "state",
+   "of": "MY",
+   "pic": "/regions/flags/d2609c8b.png",
+   "names": {
+    "en": "Penang",
+    "zh": "槟城",
+    "zt": "檳城"
+   }
+  },
+  {
+   "id": "rflag:d43e48a5",
+   "hash": "d43e48a5",
+   "quiz": "flag",
+   "sub": "canton",
+   "of": "CH",
+   "pic": "/regions/flags/d43e48a5.png",
+   "names": {
+    "en": "Grisons",
+    "zh": "格劳宾登州",
+    "zt": "格勞賓登州"
+   }
+  },
+  {
+   "id": "rflag:d5102f84",
+   "hash": "d5102f84",
+   "quiz": "flag",
+   "sub": "state",
+   "of": "DE",
+   "pic": "/regions/flags/d5102f84.png",
+   "names": {
+    "en": "Schleswig-Holstein",
+    "zh": "石勒苏益格-荷尔斯泰因",
+    "zt": "什列斯威-霍爾斯坦"
+   }
+  },
+  {
+   "id": "rflag:d57a2dba",
+   "hash": "d57a2dba",
+   "quiz": "flag",
+   "sub": "province",
+   "of": "NL",
+   "pic": "/regions/flags/d57a2dba.png",
+   "names": {
+    "en": "Zeeland",
+    "zh": "泽兰省",
+    "zt": "澤蘭省"
+   }
+  },
+  {
+   "id": "rflag:dbe59350",
+   "hash": "dbe59350",
+   "quiz": "flag",
+   "sub": "region",
+   "of": "ES",
+   "pic": "/regions/flags/dbe59350.png",
+   "names": {
+    "en": "Community of Madrid",
+    "zh": "马德里",
+    "zt": "馬德里"
+   }
+  },
+  {
+   "id": "rflag:dc7d0e0e",
+   "hash": "dc7d0e0e",
+   "quiz": "flag",
+   "sub": "region",
+   "of": "BE",
+   "pic": "/regions/flags/dc7d0e0e.png",
+   "names": {
+    "en": "Flemish Region",
+    "zh": "弗拉芒大区",
+    "zt": "佛萊明大區"
+   }
+  },
+  {
+   "id": "rflag:de66200d",
+   "hash": "de66200d",
+   "quiz": "flag",
+   "sub": "region",
+   "of": "",
+   "pic": "/regions/flags/de66200d.svg",
+   "names": {
+    "en": "Madeira",
+    "zh": "马德拉自治区",
+    "zt": "馬德拉自治區"
+   }
+  },
+  {
+   "id": "rflag:e497a99e",
+   "hash": "e497a99e",
+   "quiz": "flag",
+   "sub": "state",
+   "of": "BR",
+   "pic": "/regions/flags/e497a99e.png",
+   "names": {
+    "en": "Mato Grosso",
+    "zh": "马托格罗索州",
+    "zt": "馬托格羅索州"
+   }
+  },
+  {
+   "id": "rflag:e5aae008",
+   "hash": "e5aae008",
+   "quiz": "flag",
+   "sub": "region",
+   "of": "",
+   "pic": "/regions/flags/e5aae008.svg",
+   "names": {
+    "en": "Curaçao",
+    "zh": "库拉索",
+    "zt": "古拉索"
+   }
+  },
+  {
+   "id": "rflag:e7a95cd0",
+   "hash": "e7a95cd0",
+   "quiz": "flag",
+   "sub": "prefecture",
+   "of": "JP",
+   "pic": "/regions/flags/e7a95cd0.png",
+   "names": {
+    "en": "Osaka",
+    "zh": "大阪府",
+    "zt": "大阪府"
+   }
+  },
+  {
+   "id": "rflag:e7f314c1",
+   "hash": "e7f314c1",
+   "quiz": "flag",
+   "sub": "region",
+   "of": "IT",
+   "pic": "/regions/flags/e7f314c1.png",
+   "names": {
+    "en": "Sicily",
+    "zh": "西西里岛",
+    "zt": "西西里島"
+   }
+  },
+  {
+   "id": "rflag:eb529b93",
+   "hash": "eb529b93",
+   "quiz": "flag",
+   "sub": "state",
+   "of": "BR",
+   "pic": "/regions/flags/eb529b93.png",
+   "names": {
+    "en": "Goiás",
+    "zh": "戈亚斯州",
+    "zt": "戈亞斯州"
+   }
+  },
+  {
+   "id": "rflag:f3bbc2fc",
+   "hash": "f3bbc2fc",
+   "quiz": "flag",
+   "sub": "province",
+   "of": "AR",
+   "pic": "/regions/flags/f3bbc2fc.png",
+   "names": {
+    "en": "Mendoza",
+    "zh": "门多萨省",
+    "zt": "門多薩省"
+   }
+  },
+  {
+   "id": "rflag:fab6a9c1",
+   "hash": "fab6a9c1",
+   "quiz": "flag",
+   "sub": "canton",
+   "of": "CH",
+   "pic": "/regions/flags/fab6a9c1.png",
+   "names": {
+    "en": "Geneva",
+    "zh": "日内瓦州",
+    "zt": "日內瓦州"
+   }
+  },
+  {
+   "id": "rflag:fc615240",
+   "hash": "fc615240",
+   "quiz": "flag",
+   "sub": "state",
+   "of": "MY",
+   "pic": "/regions/flags/fc615240.png",
+   "names": {
+    "en": "Sabah",
+    "zh": "沙巴州",
+    "zt": "沙巴州"
+   }
+  },
+  {
+   "id": "rflag:ff884352",
+   "hash": "ff884352",
+   "quiz": "flag",
+   "sub": "province",
+   "of": "CA",
+   "pic": "/regions/flags/ff884352.png",
+   "names": {
+    "en": "Nova Scotia",
+    "zh": "新斯科舍省",
+    "zt": "新斯科舍省"
+   }
+  },
+  {
+   "id": "rshape:008f69a2",
+   "hash": "008f69a2",
+   "quiz": "shape",
+   "sub": "region",
+   "of": "",
+   "pic": "/regions/shapes/008f69a2.svg",
+   "names": {
+    "en": "Puerto Rico",
+    "zh": "波多黎各",
+    "zt": "波多黎各"
+   }
+  },
+  {
+   "id": "rshape:01a19441",
+   "hash": "01a19441",
+   "quiz": "shape",
+   "sub": "state",
+   "of": "US",
+   "pic": "/regions/shapes/01a19441.svg",
+   "names": {
+    "en": "Hawaii",
+    "zh": "夏威夷州",
+    "zt": "夏威夷州"
+   }
+  },
+  {
+   "id": "rshape:02922520",
+   "hash": "02922520",
+   "quiz": "shape",
+   "sub": "state",
+   "of": "MY",
+   "pic": "/regions/shapes/02922520.svg",
+   "names": {
+    "en": "Selangor",
+    "zh": "雪兰莪",
+    "zt": "雪蘭莪"
+   }
+  },
+  {
+   "id": "rshape:02ebe2af",
+   "hash": "02ebe2af",
+   "quiz": "shape",
+   "sub": "prefecture",
+   "of": "JP",
+   "pic": "/regions/shapes/02ebe2af.svg",
+   "names": {
+    "en": "Aichi",
+    "zh": "爱知县",
+    "zt": "愛知縣"
+   }
+  },
+  {
+   "id": "rshape:05e4abd9",
+   "hash": "05e4abd9",
+   "quiz": "shape",
+   "sub": "province",
+   "of": "CN",
+   "pic": "/regions/shapes/05e4abd9.svg",
+   "names": {
+    "en": "Shandong",
+    "zh": "山东省",
+    "zt": "山東省"
+   }
+  },
+  {
+   "id": "rshape:06bb4ba4",
+   "hash": "06bb4ba4",
+   "quiz": "shape",
+   "sub": "region",
+   "of": "ES",
+   "pic": "/regions/shapes/06bb4ba4.svg",
+   "names": {
+    "en": "Andalusia",
+    "zh": "安达卢西亚",
+    "zt": "安達盧西亞"
+   }
+  },
+  {
+   "id": "rshape:07faa800",
+   "hash": "07faa800",
+   "quiz": "shape",
+   "sub": "state",
+   "of": "DE",
+   "pic": "/regions/shapes/07faa800.svg",
+   "names": {
+    "en": "North Rhine-Westphalia",
+    "zh": "北莱茵-威斯特法伦州",
+    "zt": "北萊茵-威斯特法連邦"
+   }
+  },
+  {
+   "id": "rshape:0ad4cf17",
+   "hash": "0ad4cf17",
+   "quiz": "shape",
+   "sub": "province",
+   "of": "AR",
+   "pic": "/regions/shapes/0ad4cf17.svg",
+   "names": {
+    "en": "Buenos Aires",
+    "zh": "布宜诺斯艾利斯省",
+    "zt": "布宜諾斯艾利斯省"
+   }
+  },
+  {
+   "id": "rshape:0c255ba1",
+   "hash": "0c255ba1",
+   "quiz": "shape",
+   "sub": "state",
+   "of": "MX",
+   "pic": "/regions/shapes/0c255ba1.svg",
+   "names": {
+    "en": "Chihuahua",
+    "zh": "奇瓦瓦州",
+    "zt": "奇瓦瓦州"
+   }
+  },
+  {
+   "id": "rshape:101c389d",
+   "hash": "101c389d",
+   "quiz": "shape",
+   "sub": "region",
+   "of": "IT",
+   "pic": "/regions/shapes/101c389d.svg",
+   "names": {
+    "en": "Sardinia",
+    "zh": "撒丁",
+    "zt": "薩丁尼亞島"
+   }
+  },
+  {
+   "id": "rshape:10e726ee",
+   "hash": "10e726ee",
+   "quiz": "shape",
+   "sub": "prefecture",
+   "of": "JP",
+   "pic": "/regions/shapes/10e726ee.svg",
+   "names": {
+    "en": "Fukuoka",
+    "zh": "福冈县",
+    "zt": "福岡縣"
+   }
+  },
+  {
+   "id": "rshape:13d3bbff",
+   "hash": "13d3bbff",
+   "quiz": "shape",
+   "sub": "region",
+   "of": "",
+   "pic": "/regions/shapes/13d3bbff.svg",
+   "names": {
+    "en": "Åland",
+    "zh": "奥兰",
+    "zt": "奧蘭"
+   }
+  },
+  {
+   "id": "rshape:17db74a9",
+   "hash": "17db74a9",
+   "quiz": "shape",
+   "sub": "state",
+   "of": "IN",
+   "pic": "/regions/shapes/17db74a9.svg",
+   "names": {
+    "en": "West Bengal",
+    "zh": "西孟加拉邦",
+    "zt": "西孟加拉邦"
+   }
+  },
+  {
+   "id": "rshape:184c76ba",
+   "hash": "184c76ba",
+   "quiz": "shape",
+   "sub": "state",
+   "of": "MX",
+   "pic": "/regions/shapes/184c76ba.svg",
+   "names": {
+    "en": "Oaxaca",
+    "zh": "瓦哈卡州",
+    "zt": "瓦哈卡州"
+   }
+  },
+  {
+   "id": "rshape:194cf18a",
+   "hash": "194cf18a",
+   "quiz": "shape",
+   "sub": "prefecture",
+   "of": "JP",
+   "pic": "/regions/shapes/194cf18a.svg",
+   "names": {
+    "en": "Kyoto",
+    "zh": "京都府",
+    "zt": "京都府"
+   }
+  },
+  {
+   "id": "rshape:1c0e973b",
+   "hash": "1c0e973b",
+   "quiz": "shape",
+   "sub": "province",
+   "of": "CN",
+   "pic": "/regions/shapes/1c0e973b.svg",
+   "names": {
+    "en": "Sichuan",
+    "zh": "四川省",
+    "zt": "四川省"
+   }
+  },
+  {
+   "id": "rshape:1db52cb8",
+   "hash": "1db52cb8",
+   "quiz": "shape",
+   "sub": "ukc",
+   "of": "GB",
+   "pic": "/regions/shapes/1db52cb8.svg",
+   "names": {
+    "en": "Wales",
+    "zh": "威尔士",
+    "zt": "威爾斯"
+   }
+  },
+  {
+   "id": "rshape:1e45b7dc",
+   "hash": "1e45b7dc",
+   "quiz": "shape",
+   "sub": "region",
+   "of": "BE",
+   "pic": "/regions/shapes/1e45b7dc.svg",
+   "names": {
+    "en": "Wallonia",
+    "zh": "瓦隆",
+    "zt": "瓦隆"
+   }
+  },
+  {
+   "id": "rshape:1e5edfd4",
+   "hash": "1e5edfd4",
+   "quiz": "shape",
+   "sub": "state",
+   "of": "AU",
+   "pic": "/regions/shapes/1e5edfd4.svg",
+   "names": {
+    "en": "Western Australia",
+    "zh": "西澳大利亚州",
+    "zt": "西澳州"
+   }
+  },
+  {
+   "id": "rshape:1f26d768",
+   "hash": "1f26d768",
+   "quiz": "shape",
+   "sub": "state",
+   "of": "DE",
+   "pic": "/regions/shapes/1f26d768.svg",
+   "names": {
+    "en": "Saxony",
+    "zh": "萨克森州",
+    "zt": "薩克森州"
+   }
+  },
+  {
+   "id": "rshape:1fc6d41b",
+   "hash": "1fc6d41b",
+   "quiz": "shape",
+   "sub": "state",
+   "of": "AU",
+   "pic": "/regions/shapes/1fc6d41b.svg",
+   "names": {
+    "en": "Queensland",
+    "zh": "昆士兰州",
+    "zt": "昆士蘭州"
+   }
+  },
+  {
+   "id": "rshape:22b2e76e",
+   "hash": "22b2e76e",
+   "quiz": "shape",
+   "sub": "state",
+   "of": "DE",
+   "pic": "/regions/shapes/22b2e76e.svg",
+   "names": {
+    "en": "Brandenburg",
+    "zh": "勃兰登堡州",
+    "zt": "勃蘭登堡州"
+   }
+  },
+  {
+   "id": "rshape:232aada8",
+   "hash": "232aada8",
+   "quiz": "shape",
+   "sub": "state",
+   "of": "IN",
+   "pic": "/regions/shapes/232aada8.svg",
+   "names": {
+    "en": "Rajasthan",
+    "zh": "拉贾斯坦邦",
+    "zt": "拉賈斯坦邦"
+   }
+  },
+  {
+   "id": "rshape:23e6cb7a",
+   "hash": "23e6cb7a",
+   "quiz": "shape",
+   "sub": "province",
+   "of": "NL",
+   "pic": "/regions/shapes/23e6cb7a.svg",
+   "names": {
+    "en": "Friesland",
+    "zh": "弗里斯兰省",
+    "zt": "弗里斯蘭省"
+   }
+  },
+  {
+   "id": "rshape:2421c71a",
+   "hash": "2421c71a",
+   "quiz": "shape",
+   "sub": "region",
+   "of": "CA",
+   "pic": "/regions/shapes/2421c71a.svg",
+   "names": {
+    "en": "Nunavut",
+    "zh": "努纳武特",
+    "zt": "努納武特"
+   }
+  },
+  {
+   "id": "rshape:24c24ae6",
+   "hash": "24c24ae6",
+   "quiz": "shape",
+   "sub": "province",
+   "of": "AR",
+   "pic": "/regions/shapes/24c24ae6.svg",
+   "names": {
+    "en": "Córdoba",
+    "zh": "科尔多瓦省",
+    "zt": "科爾多瓦省"
+   }
+  },
+  {
+   "id": "rshape:260aad81",
+   "hash": "260aad81",
+   "quiz": "shape",
+   "sub": "province",
+   "of": "NL",
+   "pic": "/regions/shapes/260aad81.svg",
+   "names": {
+    "en": "Groningen",
+    "zh": "格罗宁根省",
+    "zt": "格羅寧根省"
+   }
+  },
+  {
+   "id": "rshape:28e75869",
+   "hash": "28e75869",
+   "quiz": "shape",
+   "sub": "state",
+   "of": "MX",
+   "pic": "/regions/shapes/28e75869.svg",
+   "names": {
+    "en": "Baja California",
+    "zh": "下加利福尼亚州",
+    "zt": "下加利福尼亞州"
+   }
+  },
+  {
+   "id": "rshape:2aa80224",
+   "hash": "2aa80224",
+   "quiz": "shape",
+   "sub": "state",
+   "of": "AU",
+   "pic": "/regions/shapes/2aa80224.svg",
+   "names": {
+    "en": "Victoria",
+    "zh": "维多利亚州",
+    "zt": "維多利亞州"
+   }
+  },
+  {
+   "id": "rshape:2f735376",
+   "hash": "2f735376",
+   "quiz": "shape",
+   "sub": "province",
+   "of": "ID",
+   "pic": "/regions/shapes/2f735376.svg",
+   "names": {
+    "en": "East Java",
+    "zh": "东爪哇省",
+    "zt": "東爪哇省"
+   }
+  },
+  {
+   "id": "rshape:301ecc67",
+   "hash": "301ecc67",
+   "quiz": "shape",
+   "sub": "region",
+   "of": "FR",
+   "pic": "/regions/shapes/301ecc67.svg",
+   "names": {
+    "en": "Provence-Alpes-Côte d'Azur",
+    "zh": "普罗旺斯-阿尔卑斯-蔚蓝海岸",
+    "zt": "普羅旺斯-阿爾卑斯-蔚藍海岸"
+   }
+  },
+  {
+   "id": "rshape:31275bdd",
+   "hash": "31275bdd",
+   "quiz": "shape",
+   "sub": "canton",
+   "of": "CH",
+   "pic": "/regions/shapes/31275bdd.svg",
+   "names": {
+    "en": "Bern",
+    "zh": "伯恩州",
+    "zt": "伯恩州"
+   }
+  },
+  {
+   "id": "rshape:3148652f",
+   "hash": "3148652f",
+   "quiz": "shape",
+   "sub": "state",
+   "of": "BR",
+   "pic": "/regions/shapes/3148652f.svg",
+   "names": {
+    "en": "Minas Gerais",
+    "zh": "米纳斯吉拉斯州",
+    "zt": "米納斯吉拉斯州"
+   }
+  },
+  {
+   "id": "rshape:32c22fb3",
+   "hash": "32c22fb3",
+   "quiz": "shape",
+   "sub": "state",
+   "of": "US",
+   "pic": "/regions/shapes/32c22fb3.svg",
+   "names": {
+    "en": "California",
+    "zh": "加利福尼亚州",
+    "zt": "加利福尼亞州"
+   }
+  },
+  {
+   "id": "rshape:36973f50",
+   "hash": "36973f50",
+   "quiz": "shape",
+   "sub": "province",
+   "of": "CN",
+   "pic": "/regions/shapes/36973f50.svg",
+   "names": {
+    "en": "Heilongjiang",
+    "zh": "黑龙江省",
+    "zt": "黑龍江省"
+   }
+  },
+  {
+   "id": "rshape:38da2f40",
+   "hash": "38da2f40",
+   "quiz": "shape",
+   "sub": "state",
+   "of": "BR",
+   "pic": "/regions/shapes/38da2f40.svg",
+   "names": {
+    "en": "Bahia",
+    "zh": "巴伊亚州",
+    "zt": "巴伊亞州"
+   }
+  },
+  {
+   "id": "rshape:3c653c96",
+   "hash": "3c653c96",
+   "quiz": "shape",
+   "sub": "region",
+   "of": "IT",
+   "pic": "/regions/shapes/3c653c96.svg",
+   "names": {
+    "en": "Lombardy",
+    "zh": "伦巴第",
+    "zt": "倫巴底"
+   }
+  },
+  {
+   "id": "rshape:3e18dc08",
+   "hash": "3e18dc08",
+   "quiz": "shape",
+   "sub": "state",
+   "of": "DE",
+   "pic": "/regions/shapes/3e18dc08.svg",
+   "names": {
+    "en": "Lower Saxony",
+    "zh": "下萨克森州",
+    "zt": "下薩克森州"
+   }
+  },
+  {
+   "id": "rshape:3f57aa2c",
+   "hash": "3f57aa2c",
+   "quiz": "shape",
+   "sub": "state",
+   "of": "MX",
+   "pic": "/regions/shapes/3f57aa2c.svg",
+   "names": {
+    "en": "Sonora",
+    "zh": "索诺拉州",
+    "zt": "索諾拉州"
+   }
+  },
+  {
+   "id": "rshape:42c50284",
+   "hash": "42c50284",
+   "quiz": "shape",
+   "sub": "province",
+   "of": "ZA",
+   "pic": "/regions/shapes/42c50284.svg",
+   "names": {
+    "en": "KwaZulu-Natal",
+    "zh": "夸祖鲁-纳塔尔省",
+    "zt": "夸祖魯-納塔爾省"
+   }
+  },
+  {
+   "id": "rshape:439471c7",
+   "hash": "439471c7",
+   "quiz": "shape",
+   "sub": "region",
+   "of": "ES",
+   "pic": "/regions/shapes/439471c7.svg",
+   "names": {
+    "en": "Basque Country",
+    "zh": "巴斯克地区",
+    "zt": "巴斯克地區"
+   }
+  },
+  {
+   "id": "rshape:4a8c558c",
+   "hash": "4a8c558c",
+   "quiz": "shape",
+   "sub": "state",
+   "of": "US",
+   "pic": "/regions/shapes/4a8c558c.svg",
+   "names": {
+    "en": "Florida",
+    "zh": "佛罗里达州",
+    "zt": "佛羅里達州"
+   }
+  },
+  {
+   "id": "rshape:4cc75a37",
+   "hash": "4cc75a37",
+   "quiz": "shape",
+   "sub": "prefecture",
+   "of": "JP",
+   "pic": "/regions/shapes/4cc75a37.svg",
+   "names": {
+    "en": "Hokkaido",
+    "zh": "北海道",
+    "zt": "北海道"
+   }
+  },
+  {
+   "id": "rshape:4ce3ec04",
+   "hash": "4ce3ec04",
+   "quiz": "shape",
+   "sub": "province",
+   "of": "PK",
+   "pic": "/regions/shapes/4ce3ec04.svg",
+   "names": {
+    "en": "Sindh",
+    "zh": "信德省",
+    "zt": "信德省"
+   }
+  },
+  {
+   "id": "rshape:4d351cda",
+   "hash": "4d351cda",
+   "quiz": "shape",
+   "sub": "province",
+   "of": "ZA",
+   "pic": "/regions/shapes/4d351cda.svg",
+   "names": {
+    "en": "Eastern Cape",
+    "zh": "东开普省",
+    "zt": "東開普省"
+   }
+  },
+  {
+   "id": "rshape:500147f3",
+   "hash": "500147f3",
+   "quiz": "shape",
+   "sub": "prefecture",
+   "of": "JP",
+   "pic": "/regions/shapes/500147f3.svg",
+   "names": {
+    "en": "Hiroshima",
+    "zh": "广岛县",
+    "zt": "廣島縣"
+   }
+  },
+  {
+   "id": "rshape:5289fac6",
+   "hash": "5289fac6",
+   "quiz": "shape",
+   "sub": "state",
+   "of": "US",
+   "pic": "/regions/shapes/5289fac6.svg",
+   "names": {
+    "en": "Arizona",
+    "zh": "亚利桑那州",
+    "zt": "亞利桑那州"
+   }
+  },
+  {
+   "id": "rshape:53263ade",
+   "hash": "53263ade",
+   "quiz": "shape",
+   "sub": "region",
+   "of": "CN",
+   "pic": "/regions/shapes/53263ade.svg",
+   "names": {
+    "en": "Inner Mongolia",
+    "zh": "内蒙古自治区",
+    "zt": "內蒙古自治區"
+   }
+  },
+  {
+   "id": "rshape:55a92e4c",
+   "hash": "55a92e4c",
+   "quiz": "shape",
+   "sub": "region",
+   "of": "FR",
+   "pic": "/regions/shapes/55a92e4c.svg",
+   "names": {
+    "en": "Normandy",
+    "zh": "诺曼底",
+    "zt": "諾曼第"
+   }
+  },
+  {
+   "id": "rshape:5638d99e",
+   "hash": "5638d99e",
+   "quiz": "shape",
+   "sub": "state",
+   "of": "AU",
+   "pic": "/regions/shapes/5638d99e.svg",
+   "names": {
+    "en": "Tasmania",
+    "zh": "塔斯马尼亚州",
+    "zt": "塔斯馬尼亞州"
+   }
+  },
+  {
+   "id": "rshape:588fcee1",
+   "hash": "588fcee1",
+   "quiz": "shape",
+   "sub": "region",
+   "of": "RU",
+   "pic": "/regions/shapes/588fcee1.svg",
+   "names": {
+    "en": "Sakha Republic",
+    "zh": "萨哈共和国",
+    "zt": "薩哈（雅庫特）共和國"
+   }
+  },
+  {
+   "id": "rshape:59c50c22",
+   "hash": "59c50c22",
+   "quiz": "shape",
+   "sub": "region",
+   "of": "FR",
+   "pic": "/regions/shapes/59c50c22.svg",
+   "names": {
+    "en": "Corsica",
+    "zh": "科西嘉",
+    "zt": "科西嘉"
+   }
+  },
+  {
+   "id": "rshape:5b1ccc3f",
+   "hash": "5b1ccc3f",
+   "quiz": "shape",
+   "sub": "state",
+   "of": "IN",
+   "pic": "/regions/shapes/5b1ccc3f.svg",
+   "names": {
+    "en": "Maharashtra",
+    "zh": "马哈拉施特拉邦",
+    "zt": "馬哈拉什特拉邦"
+   }
+  },
+  {
+   "id": "rshape:5c369a1a",
+   "hash": "5c369a1a",
+   "quiz": "shape",
+   "sub": "region",
+   "of": "IT",
+   "pic": "/regions/shapes/5c369a1a.svg",
+   "names": {
+    "en": "Tuscany",
+    "zh": "托斯卡纳",
+    "zt": "托斯卡納"
+   }
+  },
+  {
+   "id": "rshape:5f1ffda2",
+   "hash": "5f1ffda2",
+   "quiz": "shape",
+   "sub": "region",
+   "of": "IT",
+   "pic": "/regions/shapes/5f1ffda2.svg",
+   "names": {
+    "en": "Piedmont",
+    "zh": "皮埃蒙特",
+    "zt": "皮埃蒙特"
+   }
+  },
+  {
+   "id": "rshape:61a4f5a5",
+   "hash": "61a4f5a5",
+   "quiz": "shape",
+   "sub": "state",
+   "of": "IN",
+   "pic": "/regions/shapes/61a4f5a5.svg",
+   "names": {
+    "en": "Gujarat",
+    "zh": "古吉拉特邦",
+    "zt": "古吉拉特邦"
+   }
+  },
+  {
+   "id": "rshape:63ae3871",
+   "hash": "63ae3871",
+   "quiz": "shape",
+   "sub": "region",
+   "of": "ES",
+   "pic": "/regions/shapes/63ae3871.svg",
+   "names": {
+    "en": "Asturias",
+    "zh": "阿斯图里亚斯",
+    "zt": "阿斯圖里亞斯"
+   }
+  },
+  {
+   "id": "rshape:641c830c",
+   "hash": "641c830c",
+   "quiz": "shape",
+   "sub": "province",
+   "of": "CA",
+   "pic": "/regions/shapes/641c830c.svg",
+   "names": {
+    "en": "Ontario",
+    "zh": "安大略省",
+    "zt": "安大略省"
+   }
+  },
+  {
+   "id": "rshape:6c0d813c",
+   "hash": "6c0d813c",
+   "quiz": "shape",
+   "sub": "state",
+   "of": "IN",
+   "pic": "/regions/shapes/6c0d813c.svg",
+   "names": {
+    "en": "Karnataka",
+    "zh": "卡纳塔克邦",
+    "zt": "卡納塔克邦"
+   }
+  },
+  {
+   "id": "rshape:6d98ff31",
+   "hash": "6d98ff31",
+   "quiz": "shape",
+   "sub": "region",
+   "of": "RU",
+   "pic": "/regions/shapes/6d98ff31.svg",
+   "names": {
+    "en": "Bashkortostan",
+    "zh": "巴什科尔托斯坦共和国",
+    "zt": "巴什科爾托斯坦共和國"
+   }
+  },
+  {
+   "id": "rshape:6dfc6e39",
+   "hash": "6dfc6e39",
+   "quiz": "shape",
+   "sub": "state",
+   "of": "MY",
+   "pic": "/regions/shapes/6dfc6e39.svg",
+   "names": {
+    "en": "Johor",
+    "zh": "柔佛州",
+    "zt": "柔佛州"
+   }
+  },
+  {
+   "id": "rshape:716f7048",
+   "hash": "716f7048",
+   "quiz": "shape",
+   "sub": "province",
+   "of": "CA",
+   "pic": "/regions/shapes/716f7048.svg",
+   "names": {
+    "en": "British Columbia",
+    "zh": "不列颠哥伦比亚省",
+    "zt": "不列顛哥倫比亞省"
+   }
+  },
+  {
+   "id": "rshape:72ce890b",
+   "hash": "72ce890b",
+   "quiz": "shape",
+   "sub": "state",
+   "of": "US",
+   "pic": "/regions/shapes/72ce890b.svg",
+   "names": {
+    "en": "Maryland",
+    "zh": "马里兰州",
+    "zt": "馬里蘭州"
+   }
+  },
+  {
+   "id": "rshape:75589f42",
+   "hash": "75589f42",
+   "quiz": "shape",
+   "sub": "region",
+   "of": "ES",
+   "pic": "/regions/shapes/75589f42.svg",
+   "names": {
+    "en": "Canary Islands",
+    "zh": "加那利群岛",
+    "zt": "加納利群島"
+   }
+  },
+  {
+   "id": "rshape:76ccef62",
+   "hash": "76ccef62",
+   "quiz": "shape",
+   "sub": "state",
+   "of": "MY",
+   "pic": "/regions/shapes/76ccef62.svg",
+   "names": {
+    "en": "Sarawak",
+    "zh": "砂拉越",
+    "zt": "砂拉越"
+   }
+  },
+  {
+   "id": "rshape:796d1a45",
+   "hash": "796d1a45",
+   "quiz": "shape",
+   "sub": "region",
+   "of": "ES",
+   "pic": "/regions/shapes/796d1a45.svg",
+   "names": {
+    "en": "Catalonia",
+    "zh": "加泰罗尼亚",
+    "zt": "加泰羅尼亞"
+   }
+  },
+  {
+   "id": "rshape:79c4ac66",
+   "hash": "79c4ac66",
+   "quiz": "shape",
+   "sub": "region",
+   "of": "ES",
+   "pic": "/regions/shapes/79c4ac66.svg",
+   "names": {
+    "en": "Valencian Community",
+    "zh": "巴伦西亚",
+    "zt": "瓦倫西亞"
+   }
+  },
+  {
+   "id": "rshape:79c689be",
+   "hash": "79c689be",
+   "quiz": "shape",
+   "sub": "state",
+   "of": "IN",
+   "pic": "/regions/shapes/79c689be.svg",
+   "names": {
+    "en": "Uttar Pradesh",
+    "zh": "北方邦",
+    "zt": "北方邦"
+   }
+  },
+  {
+   "id": "rshape:7a6f226a",
+   "hash": "7a6f226a",
+   "quiz": "shape",
+   "sub": "region",
+   "of": "RU",
+   "pic": "/regions/shapes/7a6f226a.svg",
+   "names": {
+    "en": "Kamchatka",
+    "zh": "堪察加边疆区",
+    "zt": "堪察加邊疆區"
+   }
+  },
+  {
+   "id": "rshape:82d49cd4",
+   "hash": "82d49cd4",
+   "quiz": "shape",
+   "sub": "ukc",
+   "of": "GB",
+   "pic": "/regions/shapes/82d49cd4.svg",
+   "names": {
+    "en": "Northern Ireland",
+    "zh": "北爱尔兰",
+    "zt": "北愛爾蘭"
+   }
+  },
+  {
+   "id": "rshape:8414dd9f",
+   "hash": "8414dd9f",
+   "quiz": "shape",
+   "sub": "state",
+   "of": "US",
+   "pic": "/regions/shapes/8414dd9f.svg",
+   "names": {
+    "en": "Texas",
+    "zh": "得克萨斯州",
+    "zt": "德克薩斯州"
+   }
+  },
+  {
+   "id": "rshape:85516874",
+   "hash": "85516874",
+   "quiz": "shape",
+   "sub": "state",
+   "of": "IN",
+   "pic": "/regions/shapes/85516874.svg",
+   "names": {
+    "en": "Kerala",
+    "zh": "喀拉拉邦",
+    "zt": "喀拉拉邦"
+   }
+  },
+  {
+   "id": "rshape:8654fc30",
+   "hash": "8654fc30",
+   "quiz": "shape",
+   "sub": "province",
+   "of": "CN",
+   "pic": "/regions/shapes/8654fc30.svg",
+   "names": {
+    "en": "Guangdong",
+    "zh": "广东省",
+    "zt": "廣東省"
+   }
+  },
+  {
+   "id": "rshape:87bfb59b",
+   "hash": "87bfb59b",
+   "quiz": "shape",
+   "sub": "province",
+   "of": "NL",
+   "pic": "/regions/shapes/87bfb59b.svg",
+   "names": {
+    "en": "North Holland",
+    "zh": "北荷兰省",
+    "zt": "北荷蘭省"
+   }
+  },
+  {
+   "id": "rshape:881948d1",
+   "hash": "881948d1",
+   "quiz": "shape",
+   "sub": "province",
+   "of": "ID",
+   "pic": "/regions/shapes/881948d1.svg",
+   "names": {
+    "en": "Aceh",
+    "zh": "亚齐",
+    "zt": "亞齊特區"
+   }
+  },
+  {
+   "id": "rshape:886bcaea",
+   "hash": "886bcaea",
+   "quiz": "shape",
+   "sub": "state",
+   "of": "BR",
+   "pic": "/regions/shapes/886bcaea.svg",
+   "names": {
+    "en": "Amazonas",
+    "zh": "亚马孙州",
+    "zt": "亞馬遜州"
+   }
+  },
+  {
+   "id": "rshape:8d9e3dbe",
+   "hash": "8d9e3dbe",
+   "quiz": "shape",
+   "sub": "state",
+   "of": "US",
+   "pic": "/regions/shapes/8d9e3dbe.svg",
+   "names": {
+    "en": "Alaska",
+    "zh": "阿拉斯加州",
+    "zt": "阿拉斯加州"
+   }
+  },
+  {
+   "id": "rshape:90a20bb9",
+   "hash": "90a20bb9",
+   "quiz": "shape",
+   "sub": "province",
+   "of": "AR",
+   "pic": "/regions/shapes/90a20bb9.svg",
+   "names": {
+    "en": "Santa Cruz",
+    "zh": "圣克鲁斯省",
+    "zt": "聖克魯斯省"
+   }
+  },
+  {
+   "id": "rshape:90d74a2c",
+   "hash": "90d74a2c",
+   "quiz": "shape",
+   "sub": "state",
+   "of": "DE",
+   "pic": "/regions/shapes/90d74a2c.svg",
+   "names": {
+    "en": "Bavaria",
+    "zh": "巴伐利亚州",
+    "zt": "巴伐利亞州"
+   }
+  },
+  {
+   "id": "rshape:93d44112",
+   "hash": "93d44112",
+   "quiz": "shape",
+   "sub": "state",
+   "of": "AU",
+   "pic": "/regions/shapes/93d44112.svg",
+   "names": {
+    "en": "South Australia",
+    "zh": "南澳大利亚州",
+    "zt": "南澳州"
+   }
+  },
+  {
+   "id": "rshape:97f33daa",
+   "hash": "97f33daa",
+   "quiz": "shape",
+   "sub": "state",
+   "of": "BR",
+   "pic": "/regions/shapes/97f33daa.svg",
+   "names": {
+    "en": "Pernambuco",
+    "zh": "伯南布哥州",
+    "zt": "伯南布科州"
+   }
+  },
+  {
+   "id": "rshape:9d124a77",
+   "hash": "9d124a77",
+   "quiz": "shape",
+   "sub": "province",
+   "of": "CA",
+   "pic": "/regions/shapes/9d124a77.svg",
+   "names": {
+    "en": "Quebec",
+    "zh": "魁北克省",
+    "zt": "魁北克省"
+   }
+  },
+  {
+   "id": "rshape:9f73bc78",
+   "hash": "9f73bc78",
+   "quiz": "shape",
+   "sub": "state",
+   "of": "BR",
+   "pic": "/regions/shapes/9f73bc78.svg",
+   "names": {
+    "en": "Pará",
+    "zh": "帕拉州",
+    "zt": "帕拉州"
+   }
+  },
+  {
+   "id": "rshape:9fb064c9",
+   "hash": "9fb064c9",
+   "quiz": "shape",
+   "sub": "region",
+   "of": "",
+   "pic": "/regions/shapes/9fb064c9.svg",
+   "names": {
+    "en": "Zanzibar",
+    "zh": "桑给巴尔",
+    "zt": "桑給巴爾"
+   }
+  },
+  {
+   "id": "rshape:a0d59794",
+   "hash": "a0d59794",
+   "quiz": "shape",
+   "sub": "province",
+   "of": "CA",
+   "pic": "/regions/shapes/a0d59794.svg",
+   "names": {
+    "en": "Manitoba",
+    "zh": "马尼托巴省",
+    "zt": "曼尼托巴省"
+   }
+  },
+  {
+   "id": "rshape:a273d28d",
+   "hash": "a273d28d",
+   "quiz": "shape",
+   "sub": "province",
+   "of": "CN",
+   "pic": "/regions/shapes/a273d28d.svg",
+   "names": {
+    "en": "Yunnan",
+    "zh": "云南省",
+    "zt": "雲南省"
+   }
+  },
+  {
+   "id": "rshape:a32ebd23",
+   "hash": "a32ebd23",
+   "quiz": "shape",
+   "sub": "state",
+   "of": "IN",
+   "pic": "/regions/shapes/a32ebd23.svg",
+   "names": {
+    "en": "Tamil Nadu",
+    "zh": "泰米尔纳德邦",
+    "zt": "坦米爾納杜邦"
+   }
+  },
+  {
+   "id": "rshape:a6271dbf",
+   "hash": "a6271dbf",
+   "quiz": "shape",
+   "sub": "region",
+   "of": "IT",
+   "pic": "/regions/shapes/a6271dbf.svg",
+   "names": {
+    "en": "Liguria",
+    "zh": "利古里亚",
+    "zt": "利古里亞"
+   }
+  },
+  {
+   "id": "rshape:a64182bb",
+   "hash": "a64182bb",
+   "quiz": "shape",
+   "sub": "region",
+   "of": "RU",
+   "pic": "/regions/shapes/a64182bb.svg",
+   "names": {
+    "en": "Kaliningrad",
+    "zh": "加里宁格勒州",
+    "zt": "加里寧格勒州"
+   }
+  },
+  {
+   "id": "rshape:a7d8970d",
+   "hash": "a7d8970d",
+   "quiz": "shape",
+   "sub": "region",
+   "of": "FR",
+   "pic": "/regions/shapes/a7d8970d.svg",
+   "names": {
+    "en": "Occitania",
+    "zh": "奥克西塔尼",
+    "zt": "奧克西塔尼"
+   }
+  },
+  {
+   "id": "rshape:a980f8d6",
+   "hash": "a980f8d6",
+   "quiz": "shape",
+   "sub": "canton",
+   "of": "CH",
+   "pic": "/regions/shapes/a980f8d6.svg",
+   "names": {
+    "en": "Zurich",
+    "zh": "苏黎世州",
+    "zt": "蘇黎世州"
+   }
+  },
+  {
+   "id": "rshape:abb69cb8",
+   "hash": "abb69cb8",
+   "quiz": "shape",
+   "sub": "canton",
+   "of": "CH",
+   "pic": "/regions/shapes/abb69cb8.svg",
+   "names": {
+    "en": "Ticino",
+    "zh": "提契诺州",
+    "zt": "提契諾州"
+   }
+  },
+  {
+   "id": "rshape:abe7a2bd",
+   "hash": "abe7a2bd",
+   "quiz": "shape",
+   "sub": "prefecture",
+   "of": "JP",
+   "pic": "/regions/shapes/abe7a2bd.svg",
+   "names": {
+    "en": "Okinawa",
+    "zh": "冲绳县",
+    "zt": "沖繩縣"
+   }
+  },
+  {
+   "id": "rshape:ac99eb32",
+   "hash": "ac99eb32",
+   "quiz": "shape",
+   "sub": "state",
+   "of": "AU",
+   "pic": "/regions/shapes/ac99eb32.svg",
+   "names": {
+    "en": "New South Wales",
+    "zh": "新南威尔士州",
+    "zt": "新南威爾斯州"
+   }
+  },
+  {
+   "id": "rshape:b8175c4d",
+   "hash": "b8175c4d",
+   "quiz": "shape",
+   "sub": "ukc",
+   "of": "GB",
+   "pic": "/regions/shapes/b8175c4d.svg",
+   "names": {
+    "en": "England",
+    "zh": "英格兰",
+    "zt": "英格蘭"
+   }
+  },
+  {
+   "id": "rshape:b8aa5a73",
+   "hash": "b8aa5a73",
+   "quiz": "shape",
+   "sub": "province",
+   "of": "CA",
+   "pic": "/regions/shapes/b8aa5a73.svg",
+   "names": {
+    "en": "Newfoundland and Labrador",
+    "zh": "纽芬兰-拉布拉多省",
+    "zt": "紐芬蘭-拉布拉多省"
+   }
+  },
+  {
+   "id": "rshape:b990242b",
+   "hash": "b990242b",
+   "quiz": "shape",
+   "sub": "region",
+   "of": "",
+   "pic": "/regions/shapes/b990242b.svg",
+   "names": {
+    "en": "Isle of Man",
+    "zh": "马恩岛",
+    "zt": "曼島"
+   }
+  },
+  {
+   "id": "rshape:bc72eb70",
+   "hash": "bc72eb70",
+   "quiz": "shape",
+   "sub": "region",
+   "of": "",
+   "pic": "/regions/shapes/bc72eb70.svg",
+   "names": {
+    "en": "Faroe Islands",
+    "zh": "法罗群岛",
+    "zt": "法羅群島"
+   }
+  },
+  {
+   "id": "rshape:bd1bcfce",
+   "hash": "bd1bcfce",
+   "quiz": "shape",
+   "sub": "region",
+   "of": "ES",
+   "pic": "/regions/shapes/bd1bcfce.svg",
+   "names": {
+    "en": "Galicia",
+    "zh": "加利西亚",
+    "zt": "加利西亞"
+   }
+  },
+  {
+   "id": "rshape:becea533",
+   "hash": "becea533",
+   "quiz": "shape",
+   "sub": "province",
+   "of": "CA",
+   "pic": "/regions/shapes/becea533.svg",
+   "names": {
+    "en": "Alberta",
+    "zh": "阿尔伯塔省",
+    "zt": "亞伯達省"
+   }
+  },
+  {
+   "id": "rshape:c052c29f",
+   "hash": "c052c29f",
+   "quiz": "shape",
+   "sub": "state",
+   "of": "BR",
+   "pic": "/regions/shapes/c052c29f.svg",
+   "names": {
+    "en": "São Paulo",
+    "zh": "圣保罗州",
+    "zt": "聖保羅州"
+   }
+  },
+  {
+   "id": "rshape:c5b5e67b",
+   "hash": "c5b5e67b",
+   "quiz": "shape",
+   "sub": "region",
+   "of": "",
+   "pic": "/regions/shapes/c5b5e67b.svg",
+   "names": {
+    "en": "Greenland",
+    "zh": "格陵兰",
+    "zt": "格陵蘭"
+   }
+  },
+  {
+   "id": "rshape:c821b45b",
+   "hash": "c821b45b",
+   "quiz": "shape",
+   "sub": "region",
+   "of": "RU",
+   "pic": "/regions/shapes/c821b45b.svg",
+   "names": {
+    "en": "Tatarstan",
+    "zh": "鞑靼斯坦共和国",
+    "zt": "韃靼斯坦共和國"
+   }
+  },
+  {
+   "id": "rshape:ce1291ab",
+   "hash": "ce1291ab",
+   "quiz": "shape",
+   "sub": "region",
+   "of": "AU",
+   "pic": "/regions/shapes/ce1291ab.svg",
+   "names": {
+    "en": "Northern Territory",
+    "zh": "北领地",
+    "zt": "北領地"
+   }
+  },
+  {
+   "id": "rshape:cf090f4a",
+   "hash": "cf090f4a",
+   "quiz": "shape",
+   "sub": "ukc",
+   "of": "GB",
+   "pic": "/regions/shapes/cf090f4a.svg",
+   "names": {
+    "en": "Scotland",
+    "zh": "苏格兰",
+    "zt": "蘇格蘭"
+   }
+  },
+  {
+   "id": "rshape:cf5a190d",
+   "hash": "cf5a190d",
+   "quiz": "shape",
+   "sub": "state",
+   "of": "MX",
+   "pic": "/regions/shapes/cf5a190d.svg",
+   "names": {
+    "en": "Yucatán",
+    "zh": "尤卡坦州",
+    "zt": "尤卡坦州"
+   }
+  },
+  {
+   "id": "rshape:cf850ab0",
+   "hash": "cf850ab0",
+   "quiz": "shape",
+   "sub": "prefecture",
+   "of": "JP",
+   "pic": "/regions/shapes/cf850ab0.svg",
+   "names": {
+    "en": "Tokyo",
+    "zh": "东京都",
+    "zt": "東京都"
+   }
+  },
+  {
+   "id": "rshape:d2609c8b",
+   "hash": "d2609c8b",
+   "quiz": "shape",
+   "sub": "state",
+   "of": "MY",
+   "pic": "/regions/shapes/d2609c8b.svg",
+   "names": {
+    "en": "Penang",
+    "zh": "槟城",
+    "zt": "檳城"
+   }
+  },
+  {
+   "id": "rshape:d3826487",
+   "hash": "d3826487",
+   "quiz": "shape",
+   "sub": "province",
+   "of": "PK",
+   "pic": "/regions/shapes/d3826487.svg",
+   "names": {
+    "en": "Balochistan",
+    "zh": "俾路支省",
+    "zt": "俾路支省"
+   }
+  },
+  {
+   "id": "rshape:d43e48a5",
+   "hash": "d43e48a5",
+   "quiz": "shape",
+   "sub": "canton",
+   "of": "CH",
+   "pic": "/regions/shapes/d43e48a5.svg",
+   "names": {
+    "en": "Grisons",
+    "zh": "格劳宾登州",
+    "zt": "格勞賓登州"
+   }
+  },
+  {
+   "id": "rshape:d5102f84",
+   "hash": "d5102f84",
+   "quiz": "shape",
+   "sub": "state",
+   "of": "DE",
+   "pic": "/regions/shapes/d5102f84.svg",
+   "names": {
+    "en": "Schleswig-Holstein",
+    "zh": "石勒苏益格-荷尔斯泰因",
+    "zt": "什列斯威-霍爾斯坦"
+   }
+  },
+  {
+   "id": "rshape:d57a2dba",
+   "hash": "d57a2dba",
+   "quiz": "shape",
+   "sub": "province",
+   "of": "NL",
+   "pic": "/regions/shapes/d57a2dba.svg",
+   "names": {
+    "en": "Zeeland",
+    "zh": "泽兰省",
+    "zt": "澤蘭省"
+   }
+  },
+  {
+   "id": "rshape:dbe59350",
+   "hash": "dbe59350",
+   "quiz": "shape",
+   "sub": "region",
+   "of": "ES",
+   "pic": "/regions/shapes/dbe59350.svg",
+   "names": {
+    "en": "Community of Madrid",
+    "zh": "马德里",
+    "zt": "馬德里"
+   }
+  },
+  {
+   "id": "rshape:dc7d0e0e",
+   "hash": "dc7d0e0e",
+   "quiz": "shape",
+   "sub": "region",
+   "of": "BE",
+   "pic": "/regions/shapes/dc7d0e0e.svg",
+   "names": {
+    "en": "Flemish Region",
+    "zh": "弗拉芒大区",
+    "zt": "佛萊明大區"
+   }
+  },
+  {
+   "id": "rshape:ddd64385",
+   "hash": "ddd64385",
+   "quiz": "shape",
+   "sub": "province",
+   "of": "ZA",
+   "pic": "/regions/shapes/ddd64385.svg",
+   "names": {
+    "en": "Northern Cape",
+    "zh": "北开普省",
+    "zt": "北開普省"
+   }
+  },
+  {
+   "id": "rshape:e497a99e",
+   "hash": "e497a99e",
+   "quiz": "shape",
+   "sub": "state",
+   "of": "BR",
+   "pic": "/regions/shapes/e497a99e.svg",
+   "names": {
+    "en": "Mato Grosso",
+    "zh": "马托格罗索州",
+    "zt": "馬托格羅索州"
+   }
+  },
+  {
+   "id": "rshape:e5aae008",
+   "hash": "e5aae008",
+   "quiz": "shape",
+   "sub": "region",
+   "of": "",
+   "pic": "/regions/shapes/e5aae008.svg",
+   "names": {
+    "en": "Curaçao",
+    "zh": "库拉索",
+    "zt": "古拉索"
+   }
+  },
+  {
+   "id": "rshape:e6391baa",
+   "hash": "e6391baa",
+   "quiz": "shape",
+   "sub": "region",
+   "of": "FR",
+   "pic": "/regions/shapes/e6391baa.svg",
+   "names": {
+    "en": "Brittany",
+    "zh": "布列塔尼",
+    "zt": "布列塔尼"
+   }
+  },
+  {
+   "id": "rshape:e7a95cd0",
+   "hash": "e7a95cd0",
+   "quiz": "shape",
+   "sub": "prefecture",
+   "of": "JP",
+   "pic": "/regions/shapes/e7a95cd0.svg",
+   "names": {
+    "en": "Osaka",
+    "zh": "大阪府",
+    "zt": "大阪府"
+   }
+  },
+  {
+   "id": "rshape:e7f314c1",
+   "hash": "e7f314c1",
+   "quiz": "shape",
+   "sub": "region",
+   "of": "IT",
+   "pic": "/regions/shapes/e7f314c1.svg",
+   "names": {
+    "en": "Sicily",
+    "zh": "西西里岛",
+    "zt": "西西里島"
+   }
+  },
+  {
+   "id": "rshape:eb529b93",
+   "hash": "eb529b93",
+   "quiz": "shape",
+   "sub": "state",
+   "of": "BR",
+   "pic": "/regions/shapes/eb529b93.svg",
+   "names": {
+    "en": "Goiás",
+    "zh": "戈亚斯州",
+    "zt": "戈亞斯州"
+   }
+  },
+  {
+   "id": "rshape:f3bbc2fc",
+   "hash": "f3bbc2fc",
+   "quiz": "shape",
+   "sub": "province",
+   "of": "AR",
+   "pic": "/regions/shapes/f3bbc2fc.svg",
+   "names": {
+    "en": "Mendoza",
+    "zh": "门多萨省",
+    "zt": "門多薩省"
+   }
+  },
+  {
+   "id": "rshape:fc615240",
+   "hash": "fc615240",
+   "quiz": "shape",
+   "sub": "state",
+   "of": "MY",
+   "pic": "/regions/shapes/fc615240.svg",
+   "names": {
+    "en": "Sabah",
+    "zh": "沙巴州",
+    "zt": "沙巴州"
+   }
+  },
+  {
+   "id": "rshape:fc9e13e8",
+   "hash": "fc9e13e8",
+   "quiz": "shape",
+   "sub": "province",
+   "of": "ID",
+   "pic": "/regions/shapes/fc9e13e8.svg",
+   "names": {
+    "en": "Bali",
+    "zh": "巴厘省",
+    "zt": "峇里省"
+   }
+  },
+  {
+   "id": "rshape:ff884352",
+   "hash": "ff884352",
+   "quiz": "shape",
+   "sub": "province",
+   "of": "CA",
+   "pic": "/regions/shapes/ff884352.svg",
+   "names": {
+    "en": "Nova Scotia",
+    "zh": "新斯科舍省",
+    "zt": "新斯科舍省"
+   }
+  },
+  {
+   "id": "rshape:ffe23a12",
+   "hash": "ffe23a12",
+   "quiz": "shape",
+   "sub": "province",
+   "of": "ZA",
+   "pic": "/regions/shapes/ffe23a12.svg",
+   "names": {
+    "en": "Western Cape",
+    "zh": "西开普省",
+    "zt": "西開普省"
+   }
+  }
+ ]
+}
