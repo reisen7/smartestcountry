@@ -38,3 +38,7 @@ The site's home page (**How ratings and the ranking work → Fair play**) states
 > Answers given by a script or with outside help do not count. A player caught cheating loses the rating gained that way, plays apart from other people for a day, and the players they beat get their points back.
 
 In other words, scripted answers break the site's rules: caught cheaters lose the rating gained and are separated for a day. Farming ranked matches with a script also skews the country leaderboard. Use it — and where — at your own decision.
+
+## License
+
+[MIT](../LICENSE) © 2026 reisen7

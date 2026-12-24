@@ -38,3 +38,7 @@
 > Answers given by a script or with outside help do not count. A player caught cheating loses the rating gained that way, plays apart from other people for a day, and the players they beat get their points back.
 
 即脚本作答违反站点规则，被判定会收回评分、隔离一天。另外用脚本**排名赛**刷分等于改国家榜数据。是否使用、用在哪里由你决定。
+
+## 许可
+
+[MIT](../LICENSE) © 2026 reisen7

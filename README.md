@@ -51,3 +51,7 @@ node test/negative.js   # general / math / capitals / sports-history / advanced 
 ## Note
 
 The site's **Fair play** rule states that scripted or assisted answers do not count, and a player caught cheating loses the rating gained that way and plays apart from others for a day. This repository is a technical exercise; use it at your own risk.
+
+## License
+
+[MIT](LICENSE) © 2026 reisen7
