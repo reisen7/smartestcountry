@@ -14,33 +14,34 @@
 - `content.js` —— 内容脚本，只匹配 `https://smartestcountry.com/*`
 - `background.js` —— service worker（可信点击 + 统计）
 - `shape-digests.js` —— 由 `bank/build_digests.js` 生成：`/shapes/<cc>.svg` 的 sha256 → cc
-- `regions-data.js` —— 由 `bank/build_regions.js` 生成：进阶行政区 id（`rflag:<hash>` / `rshape:<hash>`）→ `en` / `zh` / `zt` 名称
+- `shape-sigs.js` —— 由 `bank/build_assets.js` 生成：`<viewBox>|<path d>...` 的 sha256 → cc 或行政区 id
+- `region-digests.js` —— 由 `bank/build_assets.js` 生成：行政区图片字节的 sha256 → 行政区 id
+- `regions-data.js` —— 由 `bank/build_regions.js` 生成：行政区 id → `en` / `zh` / `zt` 名称
 - `popup.html` / `popup.js` —— 开关、延迟区间、统计
 
 ## 工作方式
 
-站点当前协议（`c=4&pic=1`）的图片来自 `/regions/<flags|shapes>/<hash>.svg|png`，选项文字按语言本地化。扩展的识别方式：
+站点当前版本（`a4ceb468…`，协议 `c=4&pic=1`）把图片**内联**下发，选项文字按语言本地化。扩展的识别方式：
 
-- **国旗图**（`kind=flag`，`#qflag` = `/regions/flags/<hex>.svg`）：抓取 SVG 文本，读 `id="flag-icons-<cc>"` → cc → 用 `Intl.DisplayNames([document.documentElement.lang])` 得国名（与站点 `cname()` 同源）。
-- **轮廓图**（`kind=shape`，`#qflag` = `/regions/shapes/<hex>.svg`）：图片与 `/shapes/<cc>.svg` 逐字节一致；抓取文本算 sha256，在 `shape-digests.js` 中查 cc → 国名。
-- **行政区图**（进阶模式）：哈希不透明 → 按 id 与界面语言查 `regions-data.js`。行政区旗 SVG 若带 `flag-icons-<cc>` 也作为补充线索。
-- **选旗题**（`#qtext` 是国名或行政区名，`#choices` 是国旗图）：逐个抓取选项国旗，用同样方式识别，点名字出现在题面里的那项（最长匹配优先）。
-- **未知情况**（哈希不在表中、图片取不到、该语言没有行政区名）：**不点击**。站点揭示答案（`.right`）后把正确选项的文字 / 图片路径按语言记入 `chrome.storage.local.learned`，下次直接可用；站点以后新增哈希也能这样学到。
-- 旧协议的 `/flags/<cc>.svg` / `/shapes/<cc>.svg` 地址仍兼容。
+- **国旗图**（`kind=flag`）：`#qflag.src` 是 `data:image/svg+xml;base64,…`；解码后读 `id="flag-icons-<cc>"` → cc → 用 `Intl.DisplayNames([document.documentElement.lang])` 得国名（与站点 `cname()` 同源）。`#qflag[data-pic]` 仍保留 `/regions/flags/<hex>.svg` 路径；老房间若发普通 URL 则回退抓 URL。
+- **轮廓图**（`kind=shape`）：站点在 `#qsvg` 里渲染内联 SVG 路径（`m.shapeSvg`）；扩展对 `<viewBox>|<path d>|<path d>…` 算 sha256，在 `shape-sigs.js` 中查 cc（国家）或 `rshape:<hash>`（行政区）。
+- **行政区图**（进阶模式）：`#qflag[data-pic]` 的哈希 → 按界面语言查 `regions-data.js`；或解码图片字节算 sha256 → `region-digests.js` → 行政区 id。行政区旗 SVG 若带 `flag-icons-<cc>` 也作补充线索。
+- **选旗题**（`#qtext` 是国名或行政区名，`#choices` 是国旗图）：每个选项 `<img>` 是内联 data URI（或老 URL），用同样方式识别，点名字出现在题面里的那项（最长匹配优先）。
+- **未知情况**（没有任何线索、哈希不在表中、该语言没有行政区名）：**不点击**。站点揭示答案（`.right`）后把正确选项按语言记入 `chrome.storage.local.learned`，下次直接可用。
 - 认出后等 450–1200 ms 随机延迟，把按钮坐标发给后台。
 
 `background.js` 用 `chrome.debugger` 附着，通过 CDP `Input.dispatchMouseEvent` 依次发 4 次带 10–30 ms 间隔的 `mouseMoved`、`mousePressed`、保持 45–130 ms、`mouseReleased`。这样产生的是**可信事件**（`isTrusted === true`）。站点 `answer()` 会丢弃 `isTrusted === false` 的点击，并记录按下时长、鼠标移动次数、按钮内偏移、设备类型（作答消息里的 `f` 位与 `p` 向量；nonce `qn` 与 `cid` 由站点自己的处理器附上）。CDP 附着失败时（比如打开了 DevTools）退化为直接调用按钮 `onclick`，仍能作答但会被站点记上“无人工按下”标志位。
 
 ## 测试
 
-- `test/harness.js`：模拟 DOM 跑 `content.js` 的解析逻辑，351 例全部通过：
-  - 160 题国旗 / 选旗 + 60 题轮廓，覆盖 9 种语言（EN/ZH/ZT/JA/DE/RU/AR/TR/ES）
-  - 100 题进阶行政区看图题（`rflag` / `rshape`），覆盖已采集名称的语言（EN/ZH/ZT）
-  - 30 题行政区选旗题
-  - 1 条揭示学习路径（未知哈希首次不点，揭示后记住，再次出现时点中）
-- `test/negative.js`：非目标题型（通识文本、数学、首都、体育历史、未知行政区哈希、图与选项对不上、加载中）均 0 次点击；5 个对照用例（国旗图、轮廓图、选旗、已知行政区旗 / 轮廓）各 1 次点击。
-
-真实站点实测（Edge、中文界面，各一局）：标准国旗 5/5、标准轮廓 5/5、进阶国旗 5/5（含 2 道行政区题）、进阶轮廓 5/5（含 2 道行政区题）。
+- `test/harness.js`：模拟 DOM 跑 `content.js` 的解析逻辑，331 例全部通过：
+  - 160 题国旗 / 选旗 + 60 题轮廓，覆盖 9 种语言（EN/ZH/ZT/JA/DE/RU/AR/TR/ES）；其中 1/5 为老 URL 形式，其余为内联 data URI / 内联 `#qsvg`
+  - 40 题行政区旗（`rflag`）+ 40 题行政区轮廓（`rshape`），覆盖 EN/ZH/ZT
+  - 30 题行政区选旗（内联 PNG 字节摘要或老 URL）
+  - 1 条揭示学习路径（未知内联图片首次不点，揭示后记住，再次出现时点中）
+- `test/negative.js`：12 个非目标 / 未知 / 对不上场景均 0 次点击（通识文本、数学、首都、体育历史、未知行政区哈希 / 几何、图与选项对不上、加载中）；5 个对照各 1 次点击（内联国旗、内联轮廓、内联选旗、已知行政区旗、已知行政区轮廓）。
+- 真实浏览器集成检查（Edge 打开真实页面，用内联图片复刻当前 DOM 结构，7 个场景）：7/7 均为可信点击并命中正确按钮，包含揭示学习路径。
+- 站点加入 Turnstile 通行证要求之前的排位赛四种模式均为 5/5；目前排位赛需要 Cloudflare Turnstile 通行证，本测试机无法自动完成验证。
 
 ## 免责/风险提示
 

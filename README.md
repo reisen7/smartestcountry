@@ -15,16 +15,19 @@ test/   Offline tests (simulated DOM): resolver correctness + other question typ
 
 ## Site protocol (what changed)
 
-The site was updated while this repository was in progress (current `version.txt` `1a4ebccb4031053a`,
+The site changed again while this repository was in progress (current `version.txt` `a4ceb4687a753b7d`,
 WS query `c=4&pic=1`). What matters for answering:
 
-- Picture URLs are **hashed** and live under `/regions/`:
-  - country flag: `/regions/flags/<10 hex>.svg` (the SVG contains `id="flag-icons-<cc>"`)
-  - country outline: `/regions/shapes/<10 hex>.svg` (bytes identical to `/shapes/<cc>.svg`)
-  - region flag / outline (Advanced): `/regions/<flags|shapes>/<8 hex>.png|svg`
-- Question `id`s for picture questions are hashed too (`flag:<10 hex>`, `shape:<10 hex>`); `flagpick` keeps `flag:<cc>`.
-- Answers are only accepted with the per-question nonce `qn` and choice id `cid`; the answer message also carries a behaviour vector (`p`: button offset, hold time, mouse moves, device type) and flag bits. The extension does **not** forge messages — it clicks the site's own buttons with trusted events, so the site's `answer()` fills all of that in.
-- Choice texts for countries are localized by the browser-side site (`Intl.DisplayNames`); region names are localized **by the server** according to the session language (`lang`), so they differ per interface language.
+- **Pictures are now delivered inline** (to make URL scraping pointless):
+  - flag question: `#qflag.src` is a `data:image/svg+xml;base64,…` URI (`m.picData`), while
+    `#qflag[data-pic]` still records the `/regions/flags/<hex>.svg` path;
+  - outline question (country or region): rendered as inline SVG paths in `#qsvg`
+    (`m.shapeSvg = { vb, d: [...] }`, `#qflag` hidden);
+  - `flagpick` option flags: each choice `<img src="data:image/svg+xml;base64,…">` (`c.picData`).
+- The `/regions/...` assets and their hashes are unchanged from the previous update
+  (flags quiz `flag:<10 hex>` / shape `shape:<10 hex>` picture ids; region `rflag:` / `rshape:` ids), and older rooms still send plain URLs.
+- Answers only count with the per-question nonce `qn` and choice id `cid`; the answer message also carries a behaviour vector (`p`) and flag bits. The extension does **not** forge messages — it clicks the site's own buttons with trusted events, so the site's `answer()` fills all of that in.
+- Ranked matches additionally require a Cloudflare Turnstile pass (the site's own verification sheet; unranked casual play does not). That is between the player and the site and is unrelated to this extension.
 
 ## bank/ — the question banks
 
@@ -32,41 +35,40 @@ WS query `c=4&pic=1`). What matters for answering:
 |---|---|
 | `flags.json` | 257 entries: `id` (`flag:<cc>`), `cc`, `kind` (flag / flagpick), image URLs, answer, country names in 27 languages |
 | `shapes.json` | 176 entries: `id` (`shape:<cc>`), `cc`, image URLs, answer, country names in 27 languages |
-| `regions.json` | 221 Advanced-mode regions: `id` (`rflag:<hash>` / `rshape:<hash>`), `hash`, `sub` (state / province / region / canton / prefecture / ukc), `of`, picture path, `names` per language (`en`, `zh`, `zt`) |
+| `regions.json` | 221 Advanced-mode regions: `id` (`rflag:<hash>` / `rshape:<hash>`), `hash`, `sub`, `of`, picture path, `names` per language (`en`, `zh`, `zt`) |
 | `index.json` | Compact index and metadata |
 | `cc_flags.txt` / `cc_shapes.txt` | The country-code lists behind the country banks |
 | `build_bank.js` | Rebuilds `flags.json` / `shapes.json` / `index.json`: `node bank/build_bank.js` |
-| `build_digests.js` | Downloads `/shapes/<cc>.svg` and writes `ext/shape-digests.js` (sha256 → cc) |
-| `build_regions.js` | Rebuilds `ext/regions-data.js` from `regions.json`; also merges new harvests (`import`, `names <lang> <file...>`) |
+| `build_regions.js` | Rebuilds `ext/regions-data.js` from `regions.json`; merges harvests (`import`, `names <lang> <file...>`) |
+| `build_digests.js` | Writes `ext/shape-digests.js`: sha256 of `/shapes/<cc>.svg` bytes → cc |
+| `build_assets.js` | Writes `ext/shape-sigs.js` (302 outline geometry signatures → cc / region id) and `ext/region-digests.js` (221 region picture byte digests → region id) |
 
 How the banks were established (verified live):
 
-- Country cc sets are the site's static assets: `/flags/<cc>.svg` (257) and `/shapes/<cc>.svg` (176); putting every id into `play.seen` made the server return ids from that set only, and leaving just 7 out returned those 7 — no gaps.
-- The Advanced region hashes are opaque `sha`-like values, so the hash → localized name table was harvested by playing Advanced friend matches (unranked, `priv:true`) with the `seen` list and reading the revealed correct choice in `lang=en`, `lang=zh` and `lang=zt` (221/221 for each).
-- Region count harvested: 95 flags-quiz ids + 126 shapes-quiz ids; the full server-side region pool is not known, so any hash outside `regions.json` is skipped at runtime (and learned from the reveal, see below).
-- While harvesting, the site rolled out the hashed-picture protocol above; the current pool was confirmed still to contain all 221 collected ids.
+- Country cc sets are the site's static assets: `/flags/<cc>.svg` (257) and `/shapes/<cc>.svg` (176); `play.seen` enumeration showed no gaps.
+- The Advanced region hashes are opaque, so the hash → localized name table was harvested from Advanced friend matches in `lang=en`, `lang=zh` and `lang=zt` (221/221 each; 95 flags-quiz + 126 shapes-quiz ids). Hashes outside `regions.json` are skipped at runtime and learned from the reveal.
 
 ## ext/ — the browser extension
 
 `chrome://extensions` (or `edge://extensions`) → enable Developer mode → **Load unpacked** → pick the `ext/` folder.
 
-- `content.js` — only handles flags / shapes / region questions; everything else (general text, math, capitals, sports, history, loading state) is left alone:
-  - flag picture: fetch the image text, read `id="flag-icons-<cc>"` → cc → localized name via `Intl.DisplayNames`
-  - shape picture: fetch the image text, sha256 → `ext/shape-digests.js` → cc → localized name
-  - region picture: opaque hash → `ext/regions-data.js` (`en` / `zh` / `zt` names); for region-flag SVGs the `flag-icons-<cc>` id is used as an extra hint
-  - `flagpick`: fetch each option flag image, classify it the same way, pick the option whose name (or region name) appears in the prompt
-  - unknown hash: **no click**; when the site reveals the answer (`.right`), the correct choice text / image path is saved per language in `chrome.storage.local.learned` and used the next time the same question appears (covers languages without harvested region names and any new hash the site adds)
-- `background.js` — sends CDP input events through `chrome.debugger` (several `mouseMoved` with small gaps, `mousePressed`, then 45–130 ms hold, `mouseReleased`) so the click is `isTrusted === true`. The site's `answer()` drops untrusted clicks and scores the press timing / mouse movement (`f` bits, `p` vector); the CDP path passes these. If attach fails it falls back to `btn.onclick()` (answer still goes through, flagged as non-human).
-- `shape-digests.js` / `regions-data.js` — generated data files loaded before `content.js`.
+- `content.js` — only handles flags / shapes / region questions; everything else is left alone:
+  - flag picture: decode the inline SVG data URI and read `id="flag-icons-<cc>"` → cc → localized name via `Intl.DisplayNames` (legacy URL rooms: fetch the URL instead)
+  - outline picture: hash the `#qsvg` geometry (`<viewBox>|<path d>...`) → `ext/shape-sigs.js` → cc (or region id)
+  - region picture: opaque hash in `#qflag[data-pic]` → `ext/regions-data.js` (`en`/`zh`/`zt` names); or sha256 of the decoded picture bytes → `ext/region-digests.js` → region id; region flag SVGs also carry `flag-icons-<cc>`
+  - `flagpick`: classify every option image the same way (inline data URI / digest / legacy URL) and pick the option whose name appears in the prompt
+  - unknown picture: **no click**; when the site reveals the answer (`.right`), the correct choice is saved per language in `chrome.storage.local.learned` and used next time
+- `background.js` — sends CDP input events through `chrome.debugger` (moves with gaps, `mousePressed`, 45–130 ms hold, `mouseReleased`) so the click is `isTrusted === true`. Falls back to `btn.onclick()` if attach fails.
+- `shape-digests.js`, `shape-sigs.js`, `region-digests.js`, `regions-data.js` — generated data files loaded before `content.js`.
 - `popup.html` / `popup.js` — on/off switch, answer delay range (default 450–1200 ms), answered / correct / accuracy stats.
 
-Live-site results (Edge, Chinese UI, one match each): standard flags 5/5, standard shapes 5/5, **Advanced flags 5/5** (incl. 2 region questions), **Advanced shapes 5/5** (incl. 2 region questions).
+Verification: offline tests below all pass; in addition an Edge integration check on the live page with the site's current DOM structure (inline data URIs and inline `#qsvg`) verified 7/7 scenarios produce trusted clicks on the right button (country flag, flagpick, country outline, region flag by hash, region outline, region flagpick, learn-from-reveal). A full ranked match could not be replayed automatically from this machine because the site's Turnstile pass verification does not complete here; earlier ranked matches (before the Turnstile requirement) scored 5/5 in all four modes.
 
 ## test/ — offline tests
 
 ```bash
-node test/harness.js    # 351 cases: country flags / flagpick / shapes (9 languages) + regions rflag/rshape/rflagpick (en/zh/zt) + the learn-from-reveal path
-node test/negative.js   # non-target questions, unknown region hashes, mismatched pictures/options: 0 clicks; 5 controls: 1 click each
+node test/harness.js    # 331 cases: inline data-URI flags/flagpick/shapes (9 languages), legacy URLs, regions rflag/rshape/rflagpick (en/zh/zt), learn-from-reveal
+node test/negative.js   # 12 non-target / unknown / mismatched scenarios: 0 clicks; 5 controls: 1 click each
 ```
 
 ## Note

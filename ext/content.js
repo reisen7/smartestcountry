@@ -1,28 +1,30 @@
 // Content script for smartestcountry.com.
 //
-// Site question shapes (app.js onQuestion, current c=4/pic=1 protocol):
-//   kind = flag     #qflag shows /regions/flags/<hex>.svg|png, #choices are
-//                   country-name buttons (localized)
-//   kind = flagpick #qflag hidden, #qtext is the "which is the flag of <name>?"
-//                   prompt, #choices are buttons with <img src="/regions/flags/<hex>.svg">
-//   kind = shape    #qflag shows /regions/shapes/<hex>.svg, #choices are country names
-// Advanced mode adds the same shapes for sub-national regions (rflag:<hash> /
-// rshape:<hash>): pictures under /regions/<flags|shapes>/<hash>.png|svg and
-// localized region names as the choice text.
+// Site question shapes (app.js onQuestion, version a4ceb468… / protocol c=4&pic=1):
+//   The site now delivers pictures INLINE: the question image is a data: URI
+//   (m.picData) set as #qflag.src, #qflag[data-pic] keeps the /regions/... path,
+//   and country/region outlines are rendered as inline SVG paths in #qsvg
+//   (m.shapeSvg = { vb, d: [...] }, #qflag hidden). Choice flags in flagpick are
+//   also data: URIs (img.src). Older rooms sent plain URLs.
+//
+//   kind = flag     #qflag picture (flag) + text name choices
+//   kind = flagpick #qtext names a country (or region), #choices are flag <img>
+//   kind = shape    #qsvg (inline outline) or #qflag picture + text name choices
+//   Advanced mode (rflag / rshape): same shapes with /regions/... and localized
+//   region names (server-side per `lang`).
 //
 // How the right choice is identified:
 //   flag picture   the SVG has id="flag-icons-<cc>" -> cc -> Intl.DisplayNames name
-//   shape picture  the bytes equal the canonical /shapes/<cc>.svg -> sha256 ->
-//                  __SC_SHAPE_DIGESTS -> cc -> name
-//   region picture opaque <8 hex> hash -> __SC_REGION_NAMES (per interface language);
-//                  region flag SVGs may also carry flag-icons-<cc>
-//   flagpick       every option image is classified the same way and matched
-//                  against the name in the prompt
+//   shape picture  inline #qsvg geometry -> sha256(viewBox|path d...) ->
+//                  __SC_SHAPE_SIGS -> cc (or a region id)
+//   region picture opaque hash in #qflag[data-pic] -> __SC_REGION_NAMES[lang];
+//                  or sha256 of the inline picture bytes -> __SC_REGION_DIGESTS -> id
+//   flagpick       every option image is classified the same way (data URI svg
+//                  flag-icons id, bytes digest, or legacy URL) and matched against
+//                  the name in the prompt
 //   unknown        nothing is clicked; when the site reveals the answer (.right)
 //                  the correct choice is remembered per language in
-//                  chrome.storage.local (learned) for next time. This covers
-//                  region questions in languages we have no harvested names for,
-//                  and any new picture hash the site introduces.
+//                  chrome.storage.local (learned) for next time.
 // Legacy /flags/<cc>.svg and /shapes/<cc>.svg urls are handled as well.
 
 (() => {
@@ -58,6 +60,20 @@
   // ---- small helpers -----------------------------------------------------
   const norm = (s) => String(s == null ? '' : s).normalize('NFC').replace(/\s+/g, ' ').trim().toLowerCase();
   const pathOf = (u) => String(u || '').replace(/^https?:\/\/[^/]+/i, '');
+  const G = () => (typeof globalThis !== 'undefined' ? globalThis : self);
+  function mapOf(name) {
+    const g = G();
+    return (g && g[name]) || {};
+  }
+  function shortHash(s) {
+    let h = 0x811c9dc5;
+    const str = String(s || '');
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 0x01000193);
+    }
+    return (h >>> 0).toString(16).padStart(8, '0');
+  }
 
   // Site language code (localStorage.lang, e.g. en / zh / zt / ja).
   function pageLang() {
@@ -94,26 +110,72 @@
   }
 
   // ---- sub-national regions (Advanced mode) ------------------------------
-  // ids are rflag:<8 hex> / rshape:<8 hex>; the hash is opaque, so the
-  // hash -> name table comes from regions-data.js (collected from the site,
-  // localized names per language).
-  function regionName(dir, hash) {
-    const g = typeof globalThis !== 'undefined' ? globalThis : self;
-    const map = (g && g.__SC_REGION_NAMES) || {};
-    const key = (dir === 'flags' ? 'rflag:' : 'rshape:') + String(hash || '').toLowerCase();
-    const v = map[key];
+  function regionNameById(id) {
+    const map = mapOf('__SC_REGION_NAMES');
+    const v = map[id];
     if (!v) return '';
     if (typeof v === 'string') return pageLang() === 'en' ? v : '';
     const lang = pageLang();
     return v[lang] || v.en || '';
   }
-
-  function shapeDigests() {
-    const g = typeof globalThis !== 'undefined' ? globalThis : self;
-    return (g && g.__SC_SHAPE_DIGESTS) || {};
+  function regionName(dir, hash) {
+    const key = (dir === 'flags' ? 'rflag:' : 'rshape:') + String(hash || '').toLowerCase();
+    return regionNameById(key);
+  }
+  function regionIdFromDigest(dg) {
+    return dg ? mapOf('__SC_REGION_DIGESTS')[dg] || '' : '';
+  }
+  function shapeDigestCc(dg) {
+    return dg ? mapOf('__SC_SHAPE_DIGESTS')[dg] || '' : '';
+  }
+  function isRegionId(s) {
+    return /^r(flag|shape):/.test(String(s || ''));
   }
 
-  // ---- picture fetching / identification --------------------------------
+  // ---- bytes / hashing ---------------------------------------------------
+  function bytesText(bytes) {
+    try {
+      return new TextDecoder().decode(bytes);
+    } catch {
+      let s = '';
+      for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+      return s;
+    }
+  }
+  function dataUriBytes(src) {
+    const m = /^data:([a-z0-9.+-]+\/[a-z0-9.+-]+)?(;[^,]*)?,([\s\S]*)$/i.exec(String(src || ''));
+    if (!m) return null;
+    const mime = (m[1] || '').toLowerCase();
+    const meta = (m[2] || '').toLowerCase();
+    const body = m[3];
+    try {
+      if (meta.includes('base64')) {
+        const bin = atob(body);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return { mime, bytes };
+      }
+      const txt = decodeURIComponent(body);
+      return { mime, bytes: new TextEncoder().encode(txt) };
+    } catch {
+      return null;
+    }
+  }
+  async function sha256Bytes(bytes) {
+    try {
+      const c = G().crypto || G().msCrypto;
+      if (!c || !c.subtle) return '';
+      const buf = await c.subtle.digest('SHA-256', bytes);
+      return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+    } catch {
+      return '';
+    }
+  }
+  async function sha256Text(text) {
+    return sha256Bytes(new TextEncoder().encode(String(text || '')));
+  }
+
+  // ---- picture fetching / identification (legacy URLs) ------------------
   const fetchCache = new Map();
   function fetchText(url) {
     if (!url) return Promise.resolve('');
@@ -131,18 +193,6 @@
     return p;
   }
 
-  async function sha256Hex(text) {
-    try {
-      const g = typeof globalThis !== 'undefined' ? globalThis : self;
-      const c = g.crypto || (g.msCrypto);
-      if (!c || !c.subtle) return '';
-      const buf = await c.subtle.digest('SHA-256', new TextEncoder().encode(text));
-      return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
-    } catch {
-      return '';
-    }
-  }
-
   // flag-icons SVGs carry id="flag-icons-<cc>" (subdivision ids contain a dash
   // and are rejected on purpose: only plain country codes resolve here).
   function flagCcFromSvg(text) {
@@ -150,53 +200,87 @@
     return m ? m[1].toLowerCase() : '';
   }
 
-  // Candidate names (normalized) for a flag picture url, plus a learning key.
-  async function namesForFlagPic(url) {
+  function wantsForPicUrl(url) {
     const out = [];
     let key = '';
     const s = pathOf(url);
-    const mr = /\/regions\/flags\/([0-9a-f]{6,20})\.(svg|png)(?:\?|$)/i.exec(s);
+    const mr = /\/regions\/(flags|shapes)\/([0-9a-f]{6,20})\.(svg|png)(?:\?|$)/i.exec(s);
     if (mr) {
-      const hex = mr[1].toLowerCase();
-      key = 'flags:' + hex;
-      const rn = regionName('flags', hex);
+      const dir = mr[1].toLowerCase();
+      const hex = mr[2].toLowerCase();
+      key = dir + ':' + hex;
+      const rn = regionName(dir, hex);
       if (rn) out.push(norm(rn));
-      if (mr[2].toLowerCase() === 'svg') {
-        const txt = await fetchText(url);
-        const cc = flagCcFromSvg(txt);
-        if (cc) out.push(norm(nameOf(cc)));
-      }
-      return { names: out, key };
+      return { names: out, key, dir, hex, ext: mr[3].toLowerCase() };
     }
     const ml = /\/(flags)\/([a-z]{2})\.svg(?:\?|$)/i.exec(s);
-    if (ml) return { names: [norm(nameOf(ml[2]))], key: 'flags:' + ml[2].toLowerCase() };
-    return { names: [], key: '' };
+    if (ml) return { names: [norm(nameOf(ml[2]))], key: 'flags:' + ml[2].toLowerCase(), dir: 'flags', hex: ml[2].toLowerCase(), ext: 'svg' };
+    const ms = /\/(shapes)\/([a-z]{2})\.svg(?:\?|$)/i.exec(s);
+    if (ms) return { names: [norm(nameOf(ms[2]))], key: 'shapes:' + ms[2].toLowerCase(), dir: 'shapes', hex: ms[2].toLowerCase(), ext: 'svg' };
+    return { names: [], key: '', dir: '', hex: '', ext: '' };
   }
 
-  async function namesForShapePic(url) {
+  // async extra hints for a picture URL (legacy rooms / inline svg fallback)
+  async function extraNamesForUrl(url, info) {
     const out = [];
-    const s = pathOf(url);
-    const mr = /\/regions\/shapes\/([0-9a-f]{6,20})\.(svg|png)(?:\?|$)/i.exec(s);
-    if (mr) {
-      const hex = mr[1].toLowerCase();
-      const key = 'shapes:' + hex;
-      if (mr[2].toLowerCase() === 'svg') {
-        const txt = await fetchText(url);
-        if (txt) {
-          const dg = await sha256Hex(txt);
-          const cc = dg ? shapeDigests()[dg] : '';
+    if (!url || !/\.svg(?:\?|$)/i.test(url)) return out;
+    if (info && info.dir === 'flags' && info.ext === 'svg') {
+      const txt = await fetchText(url);
+      const cc = flagCcFromSvg(txt);
+      if (cc) out.push(norm(nameOf(cc)));
+      if (txt && !cc) {
+        const dg = await sha256Text(txt);
+        const id = regionIdFromDigest(dg);
+        if (id) {
+          const rn = regionNameById(id);
+          if (rn) out.push(norm(rn));
+        } else {
+          const cc2 = shapeDigestCc(dg);
+          if (cc2) out.push(norm(nameOf(cc2)));
+        }
+      }
+    } else if (info && info.dir === 'shapes' && info.ext === 'svg') {
+      const txt = await fetchText(url);
+      if (txt) {
+        const dg = await sha256Text(txt);
+        const id = regionIdFromDigest(dg);
+        if (id) {
+          const rn = regionNameById(id);
+          if (rn) out.push(norm(rn));
+        } else {
+          const cc = shapeDigestCc(dg);
           if (cc) out.push(norm(nameOf(cc)));
         }
       }
-      if (!out.length) {
-        const rn = regionName('shapes', hex);
-        if (rn) out.push(norm(rn));
-      }
-      return { names: out, key };
     }
-    const ml = /\/(shapes)\/([a-z]{2})\.svg(?:\?|$)/i.exec(s);
-    if (ml) return { names: [norm(nameOf(ml[2]))], key: 'shapes:' + ml[2].toLowerCase() };
-    return { names: [], key: '' };
+    return out;
+  }
+
+  // ---- current question DOM ---------------------------------------------
+  function isShown(el) {
+    return !!el && !el.hidden;
+  }
+  function questionInfo() {
+    const qf = document.getElementById('qflag');
+    const qs = document.getElementById('qsvg');
+    const promptEl = document.getElementById('qtext');
+    const prompt = promptEl ? promptEl.textContent : '';
+    let picUrl = '';
+    let dataSrc = '';
+    if (isShown(qf)) {
+      dataSrc = qf.currentSrc || qf.src || qf.getAttribute('src') || '';
+      let dp = qf.getAttribute('data-pic') || (qf.dataset && qf.dataset.pic) || '';
+      if (!/^\/(regions\/(flags|shapes)\/|flags\/|shapes\/)/.test(dp)) dp = '';
+      if (!dp && /^\/(regions\/(flags|shapes)\/|flags\/|shapes\/)/.test(dataSrc)) dp = dataSrc;
+      picUrl = dp;
+    }
+    let shape = null;
+    if (isShown(qs)) {
+      const vb = String(qs.getAttribute('viewBox') || '').trim().replace(/\s+/g, ' ');
+      const ds = [...qs.querySelectorAll('path')].map((p) => p.getAttribute('d') || '').filter(Boolean);
+      if (vb && ds.length) shape = { vb, ds };
+    }
+    return { picUrl, dataSrc, shape, prompt };
   }
 
   // ---- learned fallback (from earlier reveals) ---------------------------
@@ -234,6 +318,52 @@
     } catch {}
   }
 
+  function imgKey(im) {
+    const s = im ? im.currentSrc || im.src || im.getAttribute('src') || '' : '';
+    const dp = im ? im.getAttribute('data-pic') || '' : '';
+    if (/^\/(regions\/|flags\/|shapes\/)/.test(dp)) return 'p:' + dp;
+    if (s && !/^data:/i.test(s)) return 'p:' + pathOf(s);
+    if (s) return 'd:' + shortHash(s);
+    return '';
+  }
+
+  // ---- classify an option image (flagpick) -------------------------------
+  async function classifyImg(im) {
+    const out = [];
+    const s = im ? im.currentSrc || im.src || im.getAttribute('src') || '' : '';
+    const dp = im ? im.getAttribute('data-pic') || '' : '';
+    const urlPath = /^\/(regions\/|flags\/|shapes\/)/.test(dp) ? dp : /^\/|^https?:/i.test(s) ? s : '';
+    if (/^data:/i.test(s)) {
+      const du = dataUriBytes(s);
+      if (du) {
+        if (du.mime.includes('svg') || (!du.mime && du.bytes[0] === 0x3c)) {
+          const txt = bytesText(du.bytes);
+          const cc = flagCcFromSvg(txt);
+          if (cc) out.push(norm(nameOf(cc)));
+        }
+        const dg = await sha256Bytes(du.bytes);
+        if (dg) {
+          const id = regionIdFromDigest(dg);
+          if (id) {
+            const rn = regionNameById(id);
+            if (rn) out.push(norm(rn));
+          } else {
+            const cc2 = shapeDigestCc(dg);
+            if (cc2) out.push(norm(nameOf(cc2)));
+          }
+        }
+      }
+    }
+    if (urlPath) {
+      const info = wantsForPicUrl(urlPath);
+      out.push(...info.names);
+      if (!out.length || (info.dir === 'flags' && info.ext === 'svg')) {
+        out.push(...(await extraNamesForUrl(urlPath, info)));
+      }
+    }
+    return out;
+  }
+
   // ---- choose the button -------------------------------------------------
   function matchTextBtn(btns, wants) {
     const tb = btns.filter((b) => !b.querySelector('img'));
@@ -257,8 +387,7 @@
     return best;
   }
 
-  // Returns { btn, key, kind } — kind 'pic' or 'pick' for learning, key the
-  // question key, btn the choice to click (or null).
+  // Returns { btn, key, kind } — kind 'pic' or 'pick' for learning.
   async function resolve() {
     const box = document.getElementById('qbox');
     if (!box || box.hidden) return { btn: null, key: '', kind: '' };
@@ -267,51 +396,92 @@
     const btns = [...wrap.querySelectorAll('button.choice, .choice')];
     if (btns.length < 2) return { btn: null, key: '', kind: '' };
 
-    const qimg = document.getElementById('qflag');
-    const imgVisible = qimg && !qimg.hidden && qimg.getAttribute('src');
-    const src = imgVisible ? qimg.currentSrc || qimg.src || qimg.getAttribute('src') || '' : '';
-    const promptEl = document.getElementById('qtext');
-    const prompt = promptEl ? promptEl.textContent : '';
+    const qi = questionInfo();
 
-    // 1) A picture is on screen (country or region flag / outline).
-    if (src) {
-      let info = null;
-      if (/\/regions\/flags\/|\/flags\//i.test(src)) info = await namesForFlagPic(src);
-      else if (/\/regions\/shapes\/|\/shapes\//i.test(src)) info = await namesForShapePic(src);
-      if (info) {
-        const wants = [...info.names];
-        const lt = learnedText(info.key);
-        if (lt) wants.push(norm(lt));
-        const hit = matchTextBtn(btns, wants);
-        return { btn: hit || null, key: info.key, kind: 'pic' };
+    // 1) A picture (or inline shape) is on screen.
+    if (qi.picUrl || qi.dataSrc || qi.shape) {
+      const wants = [];
+      let key = '';
+
+      // 1a) inline shape geometry (#qsvg)
+      if (qi.shape) {
+        const sig = qi.shape.vb + '|' + qi.shape.ds.join('|');
+        const sigHash = await sha256Text(sig);
+        key = 's:' + sigHash.slice(0, 32);
+        const hit = sigHash ? mapOf('__SC_SHAPE_SIGS')[sigHash] : '';
+        if (hit) {
+          if (isRegionId(hit)) {
+            const rn = regionNameById(hit);
+            if (rn) wants.push(norm(rn));
+          } else {
+            wants.push(norm(nameOf(hit)));
+          }
+        }
       }
-      return { btn: null, key: '', kind: '' };
+
+      // 1b) #qflag (data URI and/or URL)
+      if (qi.picUrl || qi.dataSrc) {
+        let dataDg = '';
+        if (qi.picUrl) {
+          const info = wantsForPicUrl(qi.picUrl);
+          wants.push(...info.names);
+          if (info.key) key = info.key;
+        }
+        if (/^data:/i.test(qi.dataSrc)) {
+          const du = dataUriBytes(qi.dataSrc);
+          if (du) {
+            if (du.mime.includes('svg') || (!du.mime && du.bytes[0] === 0x3c)) {
+              const txt = bytesText(du.bytes);
+              const cc = flagCcFromSvg(txt);
+              if (cc) wants.push(norm(nameOf(cc)));
+            }
+            dataDg = await sha256Bytes(du.bytes);
+            if (dataDg) {
+              const id = regionIdFromDigest(dataDg);
+              if (id) {
+                const rn = regionNameById(id);
+                if (rn) wants.push(norm(rn));
+              } else {
+                const cc2 = shapeDigestCc(dataDg);
+                if (cc2) wants.push(norm(nameOf(cc2)));
+              }
+            }
+          }
+        } else if (qi.dataSrc && /^\/|^https?:/i.test(qi.dataSrc)) {
+          // legacy URL picture: try fetching when the url itself did not resolve
+          const info = wantsForPicUrl(qi.dataSrc);
+          wants.push(...info.names);
+          if (info.key && !key) key = info.key;
+          if (!wants.length || (info.dir === 'flags' && info.ext === 'svg')) {
+            wants.push(...(await extraNamesForUrl(qi.dataSrc, info)));
+          }
+        }
+        if (!key && dataDg) key = 'd:' + dataDg.slice(0, 32);
+      }
+
+      const lt = learnedText(key);
+      if (lt) wants.push(norm(lt));
+      const hit = matchTextBtn(btns, wants);
+      return { btn: hit || null, key, kind: 'pic' };
     }
 
     // 2) flagpick: the prompt names a country (or a region), the choices are flags.
     const flagBtns = btns.filter((b) => b.querySelector('img'));
-    if (flagBtns.length && prompt) {
-      const np = norm(prompt);
-      const wants = []; // { btn, names: [] }
-      for (const b of flagBtns) {
-        const im = b.querySelector('img');
-        const s = im ? im.currentSrc || im.src || im.getAttribute('src') || '' : '';
-        const info = await namesForFlagPic(s);
-        if (info.names.length) wants.push({ b, names: info.names });
-      }
-      // learned pick: previous reveal stored the right option's image path
-      const lp = learnedPick(prompt);
+    if (flagBtns.length && qi.prompt) {
+      const np = norm(qi.prompt);
+      const lp = learnedPick(qi.prompt);
       if (lp) {
         const hit = flagBtns.find((b) => {
           const im = b.querySelector('img');
-          const s = im ? pathOf(im.currentSrc || im.src || im.getAttribute('src')) : '';
-          return s === lp;
+          return imgKey(im) === lp;
         });
         if (hit) return { btn: hit, key: '', kind: '' };
       }
       let best = null;
       let bestLen = 0;
-      for (const { b, names } of wants) {
+      for (const b of flagBtns) {
+        const im = b.querySelector('img');
+        const names = await classifyImg(im);
         for (const nm of names) {
           if (!nm) continue;
           if (np.includes(nm) && nm.length > bestLen) {
@@ -321,7 +491,7 @@
         }
       }
       if (best) return { btn: best, key: '', kind: '' };
-      return { btn: null, key: norm(prompt).slice(0, 160), kind: 'pick' };
+      return { btn: null, key: norm(qi.prompt).slice(0, 160), kind: 'pick' };
     }
     return { btn: null, key: '', kind: '' };
   }
@@ -329,11 +499,19 @@
   // ---- learn from a reveal when we had no answer -------------------------
   let learn = null; // { sig, kind, key }
   function currentSig() {
-    const qimg = document.getElementById('qflag');
-    const src = qimg && !qimg.hidden ? qimg.currentSrc || qimg.src || qimg.getAttribute('src') || '' : '';
-    const promptEl = document.getElementById('qtext');
-    const prompt = promptEl ? promptEl.textContent : '';
-    return src ? 'p:' + pathOf(src) : 't:' + prompt;
+    const qi = questionInfo();
+    const qc = document.getElementById('qcount');
+    const qcat = document.getElementById('qcat');
+    const wrap = document.getElementById('choices');
+    const first = wrap && wrap.firstElementChild ? wrap.firstElementChild : null;
+    return [
+      qc ? qc.textContent : '',
+      qcat ? qcat.textContent : '',
+      qi.prompt,
+      qi.picUrl,
+      qi.shape ? qi.shape.vb + ':' + qi.shape.ds.length + ':' + shortHash(qi.shape.ds.join('|')) : '',
+      first ? norm(first.textContent) : '',
+    ].join('|');
   }
   function ensureLearn(sig, kind, key) {
     if (!kind || !key) return;
@@ -362,7 +540,7 @@
       if (kind === 'pic') val = String(right.textContent || '').trim();
       else {
         const im = right.querySelector('img');
-        val = im ? pathOf(im.currentSrc || im.src || im.getAttribute('src')) : '';
+        val = imgKey(im);
       }
       if (val) saveLearned(kind === 'pic' ? 'text' : 'pick', lang, key, val);
       if (learn && learn.sig === sig) learn = null;
@@ -458,7 +636,7 @@
     childList: true,
     subtree: true,
     attributes: true,
-    attributeFilter: ['src', 'hidden', 'class', 'disabled'],
+    attributeFilter: ['src', 'hidden', 'class', 'disabled', 'viewBox', 'd', 'data-pic'],
     characterData: true,
   });
   setInterval(tick, 400); // belt and braces (e.g. after the page was restored)

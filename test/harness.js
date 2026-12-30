@@ -1,14 +1,16 @@
-// Simulated-DOM test for ext/content.js (current site protocol: hashed picture
-// urls under /regions/<flags|shapes>/<hex>.svg|png, localized choice texts).
+// Simulated-DOM test for ext/content.js (current site protocol a4ceb468…:
+// pictures delivered inline as data: URIs / inline #qsvg paths, plus an option
+// for legacy /regions/... URLs).
 //
 // Verifies the resolver picks the right choice for:
-//   flags quiz   kind=flag     flag SVG with id="flag-icons-<cc>" -> country name
-//   flags quiz   kind=flagpick flag option SVGs -> names -> match prompt
-//   shapes quiz  kind=shape    shape SVG -> sha256 -> __SC_SHAPE_DIGESTS -> cc
-//   advanced     rflag/rshape  opaque region hash -> __SC_REGION_NAMES[lang]
-//   advanced     rflagpick     region flags in the options, region name in prompt
-//   learning     unknown region hash is skipped, and after the reveal (.right)
-//                the correct choice text is remembered and clicked next time
+//   flags quiz   kind=flag     inline SVG data URI (flag-icons-<cc>) & legacy URL
+//   flags quiz   kind=flagpick inline flag data URIs & legacy option URLs
+//   shapes quiz  kind=shape    inline #qsvg geometry (signature) & legacy URL
+//   advanced     rflag/rshape  region hash in #qflag[data-pic], picture bytes
+//                              digest, or inline #qsvg geometry -> localized name
+//   advanced     rflagpick     region flag options as inline PNG data URIs
+//   learning     unknown picture is skipped; after the reveal (.right) the
+//                correct choice is remembered and clicked next time
 // across several page languages. Each button gets a unique rect so the click
 // coordinates identify which button the extension chose.
 const fs = require('fs');
@@ -20,11 +22,12 @@ const ROOT = path.join(__dirname, '..');
 const flags = JSON.parse(fs.readFileSync(path.join(ROOT, 'bank', 'flags.json'), 'utf8'));
 const shapes = JSON.parse(fs.readFileSync(path.join(ROOT, 'bank', 'shapes.json'), 'utf8'));
 const regions = JSON.parse(fs.readFileSync(path.join(ROOT, 'bank', 'regions.json'), 'utf8')).regions;
-const digestsSrc = fs.readFileSync(path.join(ROOT, 'ext', 'shape-digests.js'), 'utf8');
-const regionDataSrc = fs.readFileSync(path.join(ROOT, 'ext', 'regions-data.js'), 'utf8');
+const dataFiles = ['shape-digests.js', 'shape-sigs.js', 'region-digests.js', 'regions-data.js'].map((f) => ({
+  name: f,
+  src: fs.readFileSync(path.join(ROOT, 'ext', f), 'utf8'),
+}));
 const contentSrc = fs.readFileSync(path.join(ROOT, 'ext', 'content.js'), 'utf8');
 
-// Smartest Country wording of the three picture questions (from its i18n files).
 const TPL = {
   en: { flagpick: 'Which is the flag of {0}?', flag: 'Which country flies this flag?', shape: 'Which country is this?' },
   zh: { flagpick: '哪一面是{0}的国旗？', flag: '这是哪个国家的国旗？', shape: '这是哪个国家？' },
@@ -45,15 +48,16 @@ const nameIn = (l, cc) => {
     return cc;
   }
 };
-
-// deterministic 10-hex "hash" for a country in a picture url
-const hash10 = (kind, cc) => nodeCrypto.createHash('md5').update(kind + ':' + cc).digest('hex').slice(0, 10);
-// deterministic 8-hex region hash
-const hash8 = (key) => nodeCrypto.createHash('md5').update(key).digest('hex').slice(0, 8);
-// synthetic shape svg bytes; its sha256 is registered in the digest map for the case
-const shapeSvg = (cc) => `<svg data-test="${cc}"><path d="M0 0h1v1z"/></svg>`;
 const sha256 = (s) => nodeCrypto.createHash('sha256').update(s).digest('hex');
-const flagSvg = (cc) => `<svg xmlns="http://www.w3.org/2000/svg" id="flag-icons-${cc}" viewBox="0 0 640 480"></svg>`;
+const md5 = (s) => nodeCrypto.createHash('md5').update(s).digest('hex');
+const hash10 = (kind, cc) => md5(kind + ':' + cc).slice(0, 10);
+const b64 = (buf) => Buffer.from(buf).toString('base64');
+const svgDataUri = (svgText) => 'data:image/svg+xml;base64,' + b64(Buffer.from(svgText, 'utf8'));
+const pngDataUri = (bytes) => 'data:image/png;base64,' + b64(bytes);
+const flagSvg = (cc) => `<svg xmlns="http://www.w3.org/2000/svg" id="flag-icons-${cc}" viewBox="0 0 640 480"><path d="M0 0h1v1z"/></svg>`;
+// unique synthetic shape geometry per subject key
+const shapeGeom = (key) => ({ vb: '0 0 1000 1000', d: 'M0 0L' + (parseInt(md5(key).slice(0, 4), 16) % 997) + ' 500L1 1Z' });
+const shapeSig = (g) => sha256(g.vb + '|' + g.d);
 
 function el(tag, props = {}) {
   const node = {
@@ -86,7 +90,8 @@ function el(tag, props = {}) {
       for (const c of n.children || []) {
         const isBtn = c.classes.includes('choice') && parts.some((p) => p.includes('.choice'));
         const isImg = c.tag === 'img' && parts.some((p) => p === 'img');
-        if (isBtn || isImg) out.push(c);
+        const isPath = c.tag === 'path' && parts.some((p) => p === 'path');
+        if (isBtn || isImg || isPath) out.push(c);
         walk(c);
       }
     };
@@ -98,39 +103,48 @@ function el(tag, props = {}) {
   return node;
 }
 
-const setImg = (node, pathUrl) => {
-  const full = 'https://smartestcountry.com' + pathUrl;
-  node.attrs.src = pathUrl;
-  node.src = full;
-  node.currentSrc = full;
+const setAttrSrc = (node, attrVal, resolved) => {
+  node.attrs.src = attrVal;
+  node.src = resolved || attrVal;
+  node.currentSrc = resolved || attrVal;
 };
 
-// Build a page DOM + the fetch fixtures its resolver needs.
-// c: { lang, kind, subject (cc string or region entry), options, prompt }
+// Build the page DOM + the data the resolver needs (new protocol structure).
 function buildDom(c) {
   const lang = c.lang;
-  const siteLang = lang; // TPL keys are site lang codes
+  const siteLang = lang;
   const fixtures = {};
-  const extraDigests = {};
-  const regionNames = (r) => (r.names && (r.names[siteLang] || r.names.en)) || '';
+  const extraSigs = {};
+  const extraRegionDigests = {};
+  const extraShapeDigests = {};
+  const regionName = (r) => (r.names && (r.names[siteLang] || r.names.en)) || '';
 
   const choices = el('div');
   choices.children = c.options.map((o, i) => {
     const b = el('button', { classes: ['choice'] });
-    b.rect = { left: 0, top: i * 100, width: 100, height: 40 }; // unique y per button
+    b.rect = { left: 0, top: i * 100, width: 100, height: 40 };
     if (o.type === 'img') {
-      // country flag option (hashed picture)
+      const im = el('img');
       const h = hash10('flag', o.cc);
       const p = `/regions/flags/${h}.svg`;
-      const im = el('img');
-      setImg(im, p);
-      fixtures[p] = flagSvg(o.cc.toLowerCase());
+      if (o.legacy) {
+        setAttrSrc(im, p, 'https://smartestcountry.com' + p);
+        fixtures[p] = flagSvg(o.cc.toLowerCase());
+      } else {
+        setAttrSrc(im, svgDataUri(flagSvg(o.cc.toLowerCase())));
+      }
       b.children.push(im);
     } else if (o.type === 'rimg') {
-      // region flag option (stored pic path)
       const im = el('img');
-      setImg(im, o.pic);
-      if (/\.svg$/i.test(o.pic)) fixtures[o.pic] = flagSvg((o.of || 'xx').toLowerCase());
+      if (o.legacy) {
+        setAttrSrc(im, o.pic, 'https://smartestcountry.com' + o.pic);
+        if (/\.svg$/i.test(o.pic)) fixtures[o.pic] = flagSvg('zz');
+      } else {
+        // inline PNG whose bytes digest maps back to the region id
+        const bytes = Buffer.from('SCREGION:' + o.rid);
+        extraRegionDigests[sha256(bytes)] = o.rid;
+        setAttrSrc(im, pngDataUri(bytes));
+      }
       b.children.push(im);
     } else {
       b.textContent = o.text;
@@ -141,37 +155,79 @@ function buildDom(c) {
   const qbox = el('section');
   const qtext = el('p');
   const qflag = el('img', { hidden: true });
+  const qsvg = el('svg', { hidden: true });
+  const qcount = el('span', { textContent: c.qcount || '第 1 题，共 5 题' });
+  const qcat = el('p', { hidden: true, textContent: '' });
+
   if (c.kind === 'flag') {
     const cc = c.subject.toLowerCase();
     const p = `/regions/flags/${hash10('flag', cc)}.svg`;
     qflag.hidden = false;
-    setImg(qflag, p);
-    fixtures[p] = flagSvg(cc);
+    qflag.attrs['data-pic'] = p;
+    qflag.dataset = { pic: p };
+    if (c.legacy) {
+      setAttrSrc(qflag, p, 'https://smartestcountry.com' + p);
+      fixtures[p] = flagSvg(cc);
+    } else {
+      setAttrSrc(qflag, svgDataUri(flagSvg(cc)));
+    }
     qtext.textContent = TPL[lang].flag;
   } else if (c.kind === 'shape') {
     const cc = c.subject.toLowerCase();
-    const p = `/regions/shapes/${hash10('shape', cc)}.svg`;
-    qflag.hidden = false;
-    setImg(qflag, p);
-    const svg = shapeSvg(cc);
-    fixtures[p] = svg;
-    extraDigests[sha256(svg)] = cc;
-    qtext.textContent = TPL[lang].shape;
-  } else if (c.kind === 'rflag' || c.kind === 'rshape') {
-    // subject = region entry from bank/regions.json
-    const r = c.subject;
-    const p = r.pic;
-    const dir = c.kind === 'rflag' ? 'flags' : 'shapes';
-    const ext = /\.png$/i.test(p) ? 'png' : 'svg';
-    const url = `/regions/${dir}/${r.hash}.${ext}`;
-    qflag.hidden = false;
-    setImg(qflag, url);
-    if (ext === 'svg') {
-      fixtures[url] = dir === 'flags' ? flagSvg((r.of || 'xx').toLowerCase()) : `<svg data-region="${r.hash}"><path d="M0 0h2v2z"/></svg>`;
+    if (c.legacy) {
+      const p = `/regions/shapes/${hash10('shape', cc)}.svg`;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><path fill="#f3f0e3" fill-rule="evenodd" d="M0 0L1 1Z"/></svg>`;
+      qflag.hidden = false;
+      qflag.attrs['data-pic'] = p;
+      qflag.dataset = { pic: p };
+      setAttrSrc(qflag, p, 'https://smartestcountry.com' + p);
+      fixtures[p] = svg;
+      extraShapeDigests[sha256(svg)] = cc;
+    } else {
+      const g = shapeGeom('shape:' + cc);
+      extraSigs[shapeSig(g)] = cc;
+      qsvg.hidden = false;
+      qsvg.attrs.viewBox = g.vb;
+      const pth = el('path');
+      pth.attrs.d = g.d;
+      qsvg.children.push(pth);
     }
-    qtext.textContent = c.kind === 'rflag' ? TPL[lang].flag : TPL[lang].shape;
+    qtext.textContent = TPL[lang].shape;
+  } else if (c.kind === 'rflag') {
+    const r = c.subject;
+    const dir = 'flags';
+    qflag.hidden = false;
+    if (c.mode === 'digest') {
+      // no data-pic: identified by the bytes digest only
+      const bytes = Buffer.from('SCREGION:' + r.id);
+      extraRegionDigests[sha256(bytes)] = r.id;
+      setAttrSrc(qflag, pngDataUri(bytes));
+    } else {
+      const p = `/regions/${dir}/${r.hash}.png`;
+      qflag.attrs['data-pic'] = p;
+      qflag.dataset = { pic: p };
+      if (c.mode === 'svg') {
+        const sp = `/regions/${dir}/${r.hash}.svg`;
+        qflag.attrs['data-pic'] = sp;
+        qflag.dataset = { pic: sp };
+        setAttrSrc(qflag, svgDataUri(flagSvg('zz')));
+      } else {
+        setAttrSrc(qflag, pngDataUri(Buffer.from('SOMEUNKNOWNPNG:' + r.hash)));
+      }
+    }
+    qtext.textContent = TPL[lang].flag;
+  } else if (c.kind === 'rshape') {
+    const r = c.subject;
+    const g = shapeGeom(r.id);
+    extraSigs[shapeSig(g)] = r.id;
+    qsvg.hidden = false;
+    qsvg.attrs.viewBox = g.vb;
+    const pth = el('path');
+    pth.attrs.d = g.d;
+    qsvg.children.push(pth);
+    qtext.textContent = TPL[lang].shape;
   } else if (c.kind === 'rflagpick') {
-    qtext.textContent = TPL[lang].flagpick.replace('{0}', regionNames(c.subject));
+    qtext.textContent = TPL[lang].flagpick.replace('{0}', regionName(c.subject));
   } else {
     qtext.textContent = TPL[lang].flagpick.replace('{0}', nameIn(TAG[lang], c.subject));
   }
@@ -179,10 +235,10 @@ function buildDom(c) {
   const state = { lang: siteLang, tag: TAG[lang] };
   const document = {
     documentElement: { lang: state.tag, observe() {} },
-    getElementById: (id) => ({ qbox, qtext, qflag, choices }[id] || null),
+    getElementById: (id) => ({ qbox, qtext, qflag, qsvg, choices, qcount, qcat }[id] || null),
     createElement: (t) => el(t),
   };
-  return { document, choices, fixtures, extraDigests, state, regionNames };
+  return { document, choices, fixtures, extraSigs, extraRegionDigests, extraShapeDigests, state };
 }
 
 function makeCtx(dom, storage) {
@@ -200,6 +256,8 @@ function makeCtx(dom, storage) {
     },
     Intl,
     TextEncoder,
+    TextDecoder,
+    atob,
     crypto: nodeCrypto.webcrypto,
     localStorage: {
       getItem: (k) => (k in ls ? ls[k] : null),
@@ -207,9 +265,7 @@ function makeCtx(dom, storage) {
     },
     fetch: (url) => {
       const p = String(url).replace(/^https?:\/\/[^/]+/i, '');
-      if (p in dom.fixtures) {
-        return Promise.resolve({ ok: true, text: () => Promise.resolve(dom.fixtures[p]) });
-      }
+      if (p in dom.fixtures) return Promise.resolve({ ok: true, text: () => Promise.resolve(dom.fixtures[p]) });
       return Promise.resolve({ ok: false, status: 404, text: () => Promise.resolve('') });
     },
     chrome: {
@@ -217,12 +273,9 @@ function makeCtx(dom, storage) {
         local: {
           get(defaults, cb) {
             const out = { ...defaults };
-            if ('learned' in defaults) out.learned = storage.learned || null;
-            const extra = {};
-            for (const k of Object.keys(defaults)) if (k in storage) extra[k] = storage[k];
-            const res = { ...out, ...extra };
-            if (cb) cb(res);
-            return Promise.resolve(res);
+            for (const k of Object.keys(defaults)) if (k in storage) out[k] = storage[k];
+            if (cb) cb(out);
+            return Promise.resolve(out);
           },
           set(obj) {
             Object.assign(storage, obj);
@@ -242,14 +295,15 @@ function makeCtx(dom, storage) {
     },
   };
   vm.createContext(ctx);
-  vm.runInContext(digestsSrc, ctx, { filename: 'shape-digests.js' });
-  ctx.__SC_SHAPE_DIGESTS = Object.assign({}, ctx.__SC_SHAPE_DIGESTS, dom.extraDigests);
-  vm.runInContext(regionDataSrc, ctx, { filename: 'regions-data.js' });
+  for (const f of dataFiles) vm.runInContext(f.src, ctx, { filename: f.name });
+  ctx.__SC_SHAPE_SIGS = Object.assign({}, ctx.__SC_SHAPE_SIGS, dom.extraSigs);
+  ctx.__SC_REGION_DIGESTS = Object.assign({}, ctx.__SC_REGION_DIGESTS, dom.extraRegionDigests);
+  ctx.__SC_SHAPE_DIGESTS = Object.assign({}, ctx.__SC_SHAPE_DIGESTS, dom.extraShapeDigests);
   vm.runInContext(contentSrc, ctx, { filename: 'content.js' });
   return ctx;
 }
 
-function run(dom, storage = { _clicks: [] }, waitMs = 350) {
+function run(dom, storage = { _clicks: [] }, waitMs = 450) {
   makeCtx(dom, storage);
   return new Promise((resolve) => setTimeout(() => resolve(storage._clicks), waitMs));
 }
@@ -269,58 +323,84 @@ function shuffled(a) {
   return b;
 }
 
-function makeCase(lang, kind, pool) {
+function makeCase(lang, kind, pool, legacy) {
   const subject = pool[Math.floor(Math.random() * pool.length)].cc;
   const distract = shuffled(pool.filter((x) => x.cc !== subject)).slice(0, 3).map((x) => x.cc);
   const order = shuffled([subject, ...distract]);
   const options =
     kind === 'flagpick'
-      ? order.map((cc) => ({ type: 'img', cc }))
+      ? order.map((cc) => ({ type: 'img', cc, legacy }))
       : order.map((cc) => ({ type: 'text', text: nameIn(TAG[lang], cc) }));
-  return { lang, kind, subject, options, correctIndex: order.indexOf(subject) };
+  return { lang, kind, subject, options, correctIndex: order.indexOf(subject), legacy };
 }
 
 (async () => {
   const langs = Object.keys(TPL);
   const cases = [];
-  for (let i = 0; i < 160; i++) cases.push(makeCase(langs[i % langs.length], i % 2 ? 'flag' : 'flagpick', flags));
-  for (let i = 0; i < 60; i++) cases.push(makeCase(langs[i % langs.length], 'shape', shapes));
+  for (let i = 0; i < 160; i++) {
+    const lang = langs[i % langs.length];
+    const legacy = i % 5 === 0; // 1/5 of country cases use the old URL form
+    cases.push(makeCase(lang, i % 2 ? 'flag' : 'flagpick', flags, legacy));
+  }
+  for (let i = 0; i < 60; i++) {
+    const lang = langs[i % langs.length];
+    cases.push(makeCase(lang, 'shape', shapes, i % 6 === 0));
+  }
 
-  // Region tests only for languages that have harvested names in the bank.
-  const regionLangs = langs.filter((l) => {
-    const r = regions.find((x) => x.quiz === 'flag' && x.names && x.names[l]);
-    return !!r;
-  });
+  // region tests only for languages with harvested names in the bank
+  const regionLangs = langs.filter((l) => regions.some((x) => x.quiz === 'flag' && x.names && x.names[l]));
+  const regPool = (quiz) => regions.filter((r) => r.quiz === quiz && regionLangs.every((l) => r.names && r.names[l]));
 
-  // Advanced-mode sub-national picture questions: rflag / rshape
-  for (const quiz of ['flag', 'shape']) {
-    const pool = regions.filter((r) => r.quiz === quiz && regionLangs.every((l) => r.names && r.names[l]));
-    for (let i = 0; i < 50 && pool.length >= 4; i++) {
+  // rflag: hash in data-pic / bytes digest / svg
+  {
+    const pool = regPool('flag');
+    const modes = [undefined, 'digest', 'svg'];
+    for (let i = 0; i < 40 && pool.length >= 4; i++) {
       const subject = pool[Math.floor(Math.random() * pool.length)];
       const distract = shuffled(pool.filter((r) => r.id !== subject.id)).slice(0, 3);
       const order = shuffled([subject, ...distract]);
       const lang = regionLangs[i % regionLangs.length];
       cases.push({
         lang,
-        kind: quiz === 'flag' ? 'rflag' : 'rshape',
+        kind: 'rflag',
+        mode: modes[i % modes.length],
         subject,
         options: order.map((r) => ({ type: 'text', text: r.names[lang] })),
         correctIndex: order.indexOf(subject),
       });
     }
   }
-  // region flagpick variant (prompt names the region, choices are region flags)
+  // rshape: inline #qsvg geometry
   {
-    const pool = regions.filter((r) => r.quiz === 'flag' && regionLangs.every((l) => r.names && r.names[l]));
+    const pool = regPool('shape');
+    for (let i = 0; i < 40 && pool.length >= 4; i++) {
+      const subject = pool[Math.floor(Math.random() * pool.length)];
+      const distract = shuffled(pool.filter((r) => r.id !== subject.id)).slice(0, 3);
+      const order = shuffled([subject, ...distract]);
+      const lang = regionLangs[i % regionLangs.length];
+      cases.push({
+        lang,
+        kind: 'rshape',
+        subject,
+        options: order.map((r) => ({ type: 'text', text: r.names[lang] })),
+        correctIndex: order.indexOf(subject),
+      });
+    }
+  }
+  // rflagpick: region flag options as inline PNG data URIs (digest) or legacy URLs
+  {
+    const pool = regPool('flag');
     for (let i = 0; i < 30 && pool.length >= 4; i++) {
       const subject = pool[Math.floor(Math.random() * pool.length)];
       const distract = shuffled(pool.filter((r) => r.id !== subject.id)).slice(0, 3);
       const order = shuffled([subject, ...distract]);
+      const lang = regionLangs[i % regionLangs.length];
+      const legacy = i % 4 === 0;
       cases.push({
-        lang: regionLangs[i % regionLangs.length],
+        lang,
         kind: 'rflagpick',
         subject,
-        options: order.map((r) => ({ type: 'rimg', pic: r.pic })),
+        options: order.map((r) => ({ type: 'rimg', pic: r.pic, rid: r.id, legacy })),
         correctIndex: order.indexOf(subject),
       });
     }
@@ -336,34 +416,53 @@ function makeCase(lang, kind, pool) {
     else fails.push({ lang: c.lang, kind: c.kind, subject: typeof c.subject === 'string' ? c.subject : c.subject.id, want: c.correctIndex, got: picked, clicks: clicks.length });
   }
 
-  // Learning test: an unknown region hash must NOT be clicked; after the site
-  // reveals the answer (.right) the choice text is stored and used next time.
+  // Learning test: an unknown inline picture must NOT be clicked; after the
+  // site reveals the answer (.right) the choice text is stored and used next time.
   let learnOk = true;
   {
     const lang = 'zh';
-    const region = { id: 'rflag:deadbeef', hash: 'deadbeef', quiz: 'flag', pic: '/regions/flags/deadbeef.png', names: { en: 'Nowhere', zh: '某地' } };
     const texts = ['甲地区', '乙地区', '丙地区', '丁地区'];
     const order = shuffled([0, 1, 2, 3]);
     const correctIndex = 2;
     const opts = order.map((k) => ({ type: 'text', text: texts[k] }));
-    const c = { lang, kind: 'rflag', subject: region, options: opts, correctIndex };
-    const dom = buildDom(c);
+    // synthetic unknown flag picture: data URI, no data-pic, no known digest
+    const mkDom = () => {
+      const choices = el('div');
+      choices.children = opts.map((o, i) => {
+        const b = el('button', { classes: ['choice'] });
+        b.rect = { left: 0, top: i * 100, width: 100, height: 40 };
+        b.textContent = o.text;
+        return b;
+      });
+      const qbox = el('section');
+      const qtext = el('p', { textContent: '这是哪个地区的旗帜？' });
+      const qflag = el('img', { hidden: false });
+      setAttrSrc(qflag, pngDataUri(Buffer.from('COMPLETELY-UNKNOWN-PICTURE')));
+      const qsvg = el('svg', { hidden: true });
+      const qcount = el('span', { textContent: '第 4 题，共 5 题' });
+      const qcat = el('p', { hidden: true, textContent: '' });
+      const document = {
+        documentElement: { lang: 'zh-Hans', observe() {} },
+        getElementById: (id) => ({ qbox, qtext, qflag, qsvg, choices, qcount, qcat }[id] || null),
+        createElement: (t) => el(t),
+      };
+      return { document, choices, fixtures: {}, extraSigs: {}, extraRegionDigests: {}, extraShapeDigests: {}, state: { lang, tag: 'zh-Hans' } };
+    };
+    const dom = mkDom();
     const storage = { _clicks: [] };
-    await run(dom, storage, 500); // first pass: unknown -> no click, learns after reveal below
+    await run(dom, storage, 500);
     const clickedFirst = pickedIndex(storage._clicks, dom.choices);
-    // simulate the reveal: site marks the right button
     dom.choices.children[correctIndex].classList.add('right');
     await new Promise((r) => setTimeout(r, 700));
     const learned = storage.learned && storage.learned.text && storage.learned.text[lang];
-    // second pass: new page, same storage, same question
-    const dom2 = buildDom(c);
+    const dom2 = mkDom();
     storage._clicks.length = 0;
-    await run(dom2, storage, 400);
+    await run(dom2, storage, 450);
     const pickedSecond = pickedIndex(storage._clicks, dom2.choices);
-    learnOk = clickedFirst === -1 && !!learned && learned['flags:deadbeef'] === texts[order[correctIndex]] && pickedSecond === correctIndex;
+    learnOk = clickedFirst === -1 && !!learned && Object.values(learned)[0] === texts[order[correctIndex]] && pickedSecond === correctIndex;
     if (!learnOk) fails.push({ kind: 'learn', clickedFirst, learned, pickedSecond, want: correctIndex });
     else pass++;
-    cases.push(c);
+    cases.push({});
   }
 
   console.log(`pass ${pass}/${cases.length} (region languages: ${regionLangs.join(',')})`);
